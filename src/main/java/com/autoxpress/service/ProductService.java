@@ -81,7 +81,7 @@ public class ProductService {
     public void deleteProduct(Long id) {
         Product product = findProductOrThrow(id);
 
-        // Business rule: any product with stock history (imports, sales, adjustments)
+        // Business rule: any product with stock history (imports.html, sales, adjustments)
         // must stay in the system, because those records point to it
         if (stockMovementRepository.existsByProductId(id)) {
             throw new BusinessRuleException(

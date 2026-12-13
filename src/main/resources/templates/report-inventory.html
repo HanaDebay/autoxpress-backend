@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inventory report')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('reports')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Reports')}"></div>
+
+    <main class="content">
+        <div class="no-print">
+            <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+        </div>
+
+        <div class="page-header no-print">
+            <h1>Inventory report</h1>
+            <div>
+                <a th:href="@{/reports}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> All reports
+                </a>
+                <button type="button" class="btn btn-accent" onclick="window.print()">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/report :: printHeader('Inventory report', 'Current stock')}"></div>
+
+        <!-- The same figures as /api/reports/inventory -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-box-seam"></i> Products</div>
+                    <div class="value" th:text="${summary.totalProducts}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-boxes"></i> Units in stock</div>
+                    <div class="value"
+                         th:text="${#numbers.formatInteger(summary.totalUnitsInStock, 1, 'COMMA')}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-xl-4">
+                <div class="stat-card success">
+                    <div class="label"><i class="bi bi-cash-stack"></i> Stock value (at selling price)</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(summary.stockValueAtSellingPrice, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl">
+                <div class="stat-card warning">
+                    <div class="label"><i class="bi bi-exclamation-triangle"></i> Low stock</div>
+                    <div class="value" th:text="${summary.lowStockCount}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl">
+                <div class="stat-card danger">
+                    <div class="label"><i class="bi bi-x-octagon"></i> Out of stock</div>
+                    <div class="value" th:text="${summary.outOfStockCount}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <!-- Units per category -->
+            <div class="col-12 col-lg-5">
+                <div class="panel h-100">
+                    <div class="panel-header">Units per category</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-end">Units in stock</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="entry : ${summary.unitsByCategory}">
+                                <td th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(entry.key, '_', ' ')))}">Category</td>
+                                <td class="text-end fw-semibold"
+                                    th:text="${#numbers.formatInteger(entry.value, 1, 'COMMA')}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low-stock products (the "Low-stock products" card on the Reports page links here) -->
+            <div class="col-12 col-lg-7" id="lowStock">
+                <div class="panel h-100">
+                    <div class="panel-header">Low-stock products (restock these)</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th class="text-end">In stock</th>
+                                <th class="text-end">Reorder level</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="product : ${summary.lowStockProducts}">
+                                <td class="fw-semibold" th:text="${product.name}">Product</td>
+                                <td class="text-end">
+                                    <span class="badge"
+                                          th:classappend="${product.quantityInStock == 0} ? 'badge-danger' : 'badge-warning'"
+                                          th:text="${product.quantityInStock}">0</span>
+                                </td>
+                                <td class="text-end" th:text="${product.reorderLevel}">0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(summary.lowStockProducts)}">
+                                <td colspan="3" class="empty-state">All products are well stocked</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Every product -->
+        <div class="panel">
+            <div class="panel-header">All products</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th class="text-end">In stock</th>
+                        <th class="text-end">Reorder level</th>
+                        <th class="text-end">Selling price (UGX)</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="product : ${products}">
+                        <td class="fw-semibold" th:text="${product.name}">Product</td>
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(product.category, '_', ' ')))}">Category</td>
+                        <td class="text-end" th:text="${product.quantityInStock}">0</td>
+                        <td class="text-end" th:text="${product.reorderLevel}">0</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(product.sellingPrice, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td>
+                            <span class="badge badge-danger" th:if="${product.quantityInStock == 0}">Out of stock</span>
+                            <span class="badge badge-warning" th:if="${product.quantityInStock > 0 and product.lowStock}">Low stock</span>
+                            <span class="badge badge-success" th:if="${!product.lowStock}">In stock</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(products)}">
+                        <td colspan="6" class="empty-state">No products registered yet</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

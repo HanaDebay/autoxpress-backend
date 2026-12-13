@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customers')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('customers')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Customers')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Customers</h1>
+            <!-- data-bs-* opens the pop-up; crud.js sets the form URL and title from data-url / data-title -->
+            <button type="button" class="btn btn-accent add-button"
+                    data-bs-toggle="modal" data-bs-target="#entityModal"
+                    data-title="Add customer" th:data-url="@{/customers}">
+                <i class="bi bi-plus-lg"></i> Add customer
+            </button>
+        </div>
+
+        <div class="panel">
+
+            <!-- Search and filter: a normal GET form, so the result can be bookmarked -->
+            <div class="toolbar">
+                <form class="row g-2" method="get" th:action="@{/customers}">
+                    <div class="col-12 col-md-5">
+                        <input type="text" name="search" class="form-control"
+                               placeholder="Search by name, phone or email" th:value="${search}">
+                    </div>
+                    <div class="col-8 col-md-3">
+                        <select name="type" class="form-select">
+                            <option value="">All types</option>
+                            <option th:each="customerType : ${customerTypes}"
+                                    th:value="${customerType}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(customerType))}"
+                                    th:selected="${customerType == selectedType}">Type</option>
+                        </select>
+                    </div>
+                    <div class="col-4 col-md-auto">
+                        <button type="submit" class="btn btn-primary">Search</button>
+                        <a th:href="@{/customers}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Address</th>
+                        <th>Registered</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="customer : ${customers}">
+                        <td class="fw-semibold" th:text="${customer.name}">Name</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${customer.customerType.name() == 'ORGANIZATION'} ? 'badge-navy' : 'bg-secondary'"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(customer.customerType))}">Type</span>
+                        </td>
+                        <td th:text="${customer.phone}">Phone</td>
+                        <td th:text="${customer.email} ?: '-'">Email</td>
+                        <td th:text="${customer.address} ?: '-'">Address</td>
+                        <td th:text="${#temporals.format(customer.registrationDate, 'dd MMM yyyy')}">Date</td>
+                        <td class="table-actions">
+                            <!-- Edit: carries the current values; crud.js copies them into the form -->
+                            <button type="button" class="btn btn-sm btn-outline-secondary edit-button"
+                                    data-bs-toggle="modal" data-bs-target="#entityModal"
+                                    data-title="Edit customer"
+                                    th:data-url="@{/customers/{id}/update(id=${customer.id})}"
+                                    th:data-name="${customer.name}"
+                                    th:data-customer-type="${customer.customerType}"
+                                    th:data-phone="${customer.phone}"
+                                    th:data-email="${customer.email}"
+                                    th:data-address="${customer.address}">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger delete-button"
+                                    data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                    th:data-url="@{/customers/{id}/delete(id=${customer.id})}"
+                                    th:data-name="${customer.name}">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(customers)}">
+                        <td colspan="7" class="empty-state"
+                            th:text="${search != null or selectedType != null} ? 'No customers match your search' : 'No customers registered yet'">
+                            No customers
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Add / edit pop-up. One form is used for both; crud.js sets its URL, title and values. -->
+<div class="modal fade" id="entityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="entityForm" method="post" th:action="@{/customers}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="entityModalTitle">Add customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="name">Customer name *</label>
+                            <input type="text" class="form-control" id="name" name="name" maxlength="150" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="customerType">Customer type *</label>
+                            <select class="form-select" id="customerType" name="customerType" required>
+                                <option value="">Choose...</option>
+                                <option th:each="customerType : ${customerTypes}"
+                                        th:value="${customerType}"
+                                        th:text="${#strings.capitalize(#strings.toLowerCase(customerType))}">Type</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="phone">Phone number *</label>
+                            <input type="text" class="form-control" id="phone" name="phone" maxlength="30" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="email">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" maxlength="150">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="address">Address</label>
+                            <input type="text" class="form-control" id="address" name="address" maxlength="255">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: deleteModal}"></div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/crud.js}"></script>
+</body>
+</html>

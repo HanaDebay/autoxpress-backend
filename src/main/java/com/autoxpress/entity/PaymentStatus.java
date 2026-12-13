@@ -2,7 +2,7 @@ package com.autoxpress.entity;
 
 import java.math.BigDecimal;
 
-// Never stored in the database: always calculated from the sale total and the payments.
+// Never stored in the database: always calculated from the sale total and the payments.js.
 public enum PaymentStatus {
     UNPAID,
     PARTIALLY_PAID,

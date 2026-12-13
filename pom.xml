@@ -52,11 +52,17 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Only the password hashing classes (BCryptPasswordEncoder).
-             Full Spring Security is added later if time permits. -->
+        <!-- Spring Security: login, passwords, roles -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- Test helpers: @WithMockUser, csrf() -->
         <dependency>
             <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-crypto</artifactId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
         </dependency>
 
         <!-- JUnit 5, Mockito, Spring test support -->
@@ -71,6 +77,18 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>2.8.14</version>
+        </dependency>
+
+        <!-- Thymeleaf: builds the HTML pages on the server -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>RELEASE</version>
+            <scope>compile</scope>
         </dependency>
     </dependencies>
 

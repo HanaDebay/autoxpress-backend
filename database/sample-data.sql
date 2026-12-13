@@ -3,10 +3,10 @@
 -- Run AFTER schema.sql, on an empty autoxpress_db.
 --
 -- Every total, line total and stock quantity below was calculated by a script
--- from the lists of imports, sales and adjustments, so the data is consistent:
+-- from the lists of imports.html, sales and adjustments, so the data is consistent:
 --   * products.quantity_in_stock = sum of its stock movements
 --   * sale / batch / job totals   = sum of their lines
---   * payments never exceed the invoice or job total
+--   * payments.js never exceed the invoice or job total
 -- Run database/verify-data.sql afterwards to prove it.
 --
 -- All names, phone numbers and e-mail addresses are fictional.
@@ -100,7 +100,7 @@ INSERT INTO payments (id, sale_id, amount_paid, payment_method, payment_date, re
   (6, 6, 1000000.00, 'CASH', '2026-12-03 09:00:00', 'RCPT-0002'),
   (7, 7, 350000.00, 'CASH', '2026-12-05 15:15:00', 'RCPT-0003');
 
--- ---------- Stock movements (imports, sales and two manual adjustments) ----------
+-- ---------- Stock movements (imports.html, sales and two manual adjustments) ----------
 INSERT INTO stock_movements (id, product_id, movement_type, quantity, movement_date, reference_type, reference_id, description) VALUES
   (1, 1, 'IMPORT', 20, '2026-10-05 09:00:00', 'IMPORT', 1, 'Import batch BATCH-2026-0001'),
   (2, 2, 'IMPORT', 12, '2026-10-05 09:00:00', 'IMPORT', 1, 'Import batch BATCH-2026-0001'),

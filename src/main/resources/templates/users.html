@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('users')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Users')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Users</h1>
+            <button type="button" class="btn btn-accent" id="newUserButton"
+                    data-bs-toggle="modal" data-bs-target="#createUserModal">
+                <i class="bi bi-plus-lg"></i> Add user
+            </button>
+        </div>
+
+        <div class="panel">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full name</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${users}" th:classappend="${!user.active} ? 'text-muted'">
+                        <td class="fw-semibold">
+                            <span th:text="${user.username}">user</span>
+                            <span class="badge bg-secondary" th:if="${user.username == currentUserName}">you</span>
+                        </td>
+                        <td th:text="${user.fullName}">Name</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${user.role.name() == 'ADMIN'} ? 'badge-navy' : 'bg-secondary'"
+                                  th:text="${user.role.name() == 'ADMIN'} ? 'Admin' : 'Staff'">Role</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${user.active} ? 'badge-success' : 'badge-danger'"
+                                  th:text="${user.active} ? 'Active' : 'Disabled'">Status</span>
+                        </td>
+                        <td th:text="${#temporals.format(user.createdDate, 'dd MMM yyyy')}">Date</td>
+                        <td class="table-actions">
+                            <button type="button" class="btn btn-sm btn-outline-secondary edit-user-button"
+                                    data-bs-toggle="modal" data-bs-target="#editUserModal"
+                                    th:data-url="@{/users/{id}/update(id=${user.id})}"
+                                    th:data-username="${user.username}"
+                                    th:data-full-name="${user.fullName}"
+                                    th:data-role="${user.role}">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary reset-user-button"
+                                    data-bs-toggle="modal" data-bs-target="#resetUserModal"
+                                    th:data-url="@{/users/{id}/password(id=${user.id})}"
+                                    th:data-username="${user.username}">
+                                <i class="bi bi-key"></i> Reset password
+                            </button>
+                            <!-- You cannot deactivate yourself, so the button is not offered for your own row -->
+                            <form class="inline-form" method="post" th:if="${user.active and user.username != currentUserName}"
+                                  th:action="@{/users/{id}/deactivate(id=${user.id})}"
+                                  data-confirm="Deactivate this user? He or she will no longer be able to sign in.">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-person-x"></i> Deactivate
+                                </button>
+                            </form>
+                            <form class="inline-form" method="post" th:unless="${user.active}"
+                                  th:action="@{/users/{id}/activate(id=${user.id})}">
+                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-person-check"></i> Activate
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(users)}">
+                        <td colspan="6" class="empty-state">No users</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="text-muted small mt-2">
+            Passwords are stored only as one-way hashes, so nobody can read them. To help someone who forgot
+            a password, use <strong>Reset password</strong> and give them the new one.
+        </div>
+    </main>
+</div>
+
+<!-- ================= Add user ================= -->
+<div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="createUserForm" method="post" th:action="@{/users}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add user</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="username">Username *</label>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   pattern="[A-Za-z0-9._\-]{3,50}" maxlength="50" autocomplete="off" required>
+                            <div class="form-text">Letters, digits, . _ - (3 to 50 characters)</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="fullName">Full name *</label>
+                            <input type="text" class="form-control" id="fullName" name="fullName"
+                                   maxlength="100" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="role">Role *</label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="">Choose...</option>
+                                <option th:each="roleOption : ${roles}" th:value="${roleOption}"
+                                        th:text="${roleOption.name() == 'ADMIN'} ? 'Admin (everything)' : 'Staff (daily work)'">Role</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="password">Password *</label>
+                            <input type="password" class="form-control" id="password" name="password"
+                                   minlength="8" maxlength="64" autocomplete="new-password" required>
+                            <div class="form-text">8 to 64 characters, with letters and digits</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Create user</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ================= Edit user (name and role) ================= -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- th:action puts the hidden security token in the form; users.js replaces the address -->
+            <form id="editUserForm" method="post" th:action="@{/users}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit user <span class="text-muted" id="editUsername"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="editFullName">Full name *</label>
+                            <input type="text" class="form-control" id="editFullName" name="fullName"
+                                   maxlength="100" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="editRole">Role *</label>
+                            <select class="form-select" id="editRole" name="role" required>
+                                <option th:each="roleOption : ${roles}" th:value="${roleOption}"
+                                        th:text="${roleOption.name() == 'ADMIN'} ? 'Admin (everything)' : 'Staff (daily work)'">Role</option>
+                            </select>
+                            <div class="form-text">You cannot change your own role.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ================= Reset password ================= -->
+<div class="modal fade" id="resetUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="resetUserForm" method="post" th:action="@{/users}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reset password for <span class="text-muted" id="resetUsername"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label" for="newPassword">New password *</label>
+                    <input type="password" class="form-control" id="newPassword" name="newPassword"
+                           minlength="8" maxlength="64" autocomplete="new-password" required>
+                    <div class="form-text">8 to 64 characters, with letters and digits. Give it to the user in person.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Reset password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/users.js}"></script>
+</body>
+</html>

@@ -3,13 +3,13 @@
 --
 -- Every query below looks for a PROBLEM. A healthy database returns ZERO ROWS
 -- for each of them. Run them after loading sample-data.sql, and again after you
--- have been testing the API, to prove that stock, totals and payments still agree.
+-- have been testing the API, to prove that stock, totals and payments.js still agree.
 -- ============================================================================
 
 USE autoxpress_db;
 
 -- 1. Stock on the product must equal the sum of its stock movements
---    (imports and ADJUSTMENT_IN add, sales and ADJUSTMENT_OUT remove)
+--    (imports.html and ADJUSTMENT_IN add, sales and ADJUSTMENT_OUT remove)
 SELECT p.id, p.name, p.quantity_in_stock,
        COALESCE(SUM(CASE
                         WHEN m.movement_type IN ('IMPORT', 'ADJUSTMENT_IN') THEN m.quantity

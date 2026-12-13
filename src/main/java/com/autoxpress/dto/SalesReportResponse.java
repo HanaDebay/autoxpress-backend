@@ -12,7 +12,7 @@ public class SalesReportResponse {
     private LocalDate toDate;
     private int numberOfSales;
     private BigDecimal totalSales;
-    // Payments received SO FAR for these sales (not only payments made inside the date range)
+    // Payments received SO FAR for these sales (not only payments.js made inside the date range)
     private BigDecimal totalPaid;
     private BigDecimal totalOutstanding;
     private int fullyPaidCount;

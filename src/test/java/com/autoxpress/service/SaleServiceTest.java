@@ -90,7 +90,7 @@ class SaleServiceTest {
         when(productService.findProductOrThrow(10L)).thenReturn(tyre);
         when(saleRepository.countByInvoiceNumberStartingWith(anyString())).thenReturn(0L);
         when(saleRepository.save(any(Sale.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        // After the payment is recorded, the sum of payments is 300,000.00
+        // After the payment is recorded, the sum of payments.js is 300,000.00
         when(paymentService.getAmountPaid(any())).thenReturn(new BigDecimal("300000.00"));
 
         SaleRequest request = new SaleRequest();

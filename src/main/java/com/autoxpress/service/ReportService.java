@@ -227,7 +227,7 @@ public class ReportService {
         report.setJobsByStatus(jobsByStatus);
         report.setTotalBilled(totalBilled);
         report.setRevenueReceived(revenueReceived);
-        // Cancelled jobs can have no payments, so billed minus received is what is still owed
+        // Cancelled jobs can have no payments.js, so billed minus received is what is still owed
         report.setOutstandingBalance(totalBilled.subtract(revenueReceived));
         return report;
     }

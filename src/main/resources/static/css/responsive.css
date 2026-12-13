@@ -1,0 +1,64 @@
+/* =========================================================
+   AutoXpress: small-screen rules (tablets and phones)
+   ========================================================= */
+
+/* Below 992px the sidebar hides and slides in when the menu button is pressed */
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar-backdrop.show {
+        display: block;
+    }
+
+    .main {
+        margin-left: 0;
+    }
+
+    .menu-button {
+        display: inline-block;
+    }
+}
+
+/* Phones */
+@media (max-width: 575.98px) {
+    .content {
+        padding: 1rem;
+    }
+
+    .topbar {
+        padding: 0.6rem 1rem;
+    }
+
+    .page-header h1 {
+        font-size: 1.2rem;
+    }
+
+    .stat-card .value {
+        font-size: 1.25rem;
+    }
+}
+
+/* On phones, make room in the top bar for the user and Logout */
+@media (max-width: 575.98px) {
+    .topbar-date {
+        display: none;
+    }
+}
+
+/* Phones: a smaller home page heading */
+@media (max-width: 575.98px) {
+    .hero {
+        padding: 3rem 0;
+    }
+
+    .hero h1 {
+        font-size: 1.8rem;
+    }
+}

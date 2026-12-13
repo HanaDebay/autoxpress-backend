@@ -46,7 +46,7 @@ public class ProductController {
         return productService.getProductById(id);
     }
 
-    // A new product starts with zero stock. Stock arrives through POST /api/imports.
+    // A new product starts with zero stock. Stock arrives through POST /api/imports.html.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponse createProduct(@Valid @RequestBody ProductRequest request) {

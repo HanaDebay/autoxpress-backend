@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-// Clinic payments are kept separate from product-sale payments
+// Clinic payments.js are kept separate from product-sale payments.js
 @RestController
-@RequestMapping("/api/clinic/payments")
+@RequestMapping("/api/clinic/payments.js")
 public class ClinicPaymentController {
 
     private final ClinicPaymentService clinicPaymentService;
@@ -26,8 +26,8 @@ public class ClinicPaymentController {
         this.clinicPaymentService = clinicPaymentService;
     }
 
-    // GET /api/clinic/payments            all clinic payments, newest first
-    // GET /api/clinic/payments?jobId=1    payment history of one job
+    // GET /api/clinic/payments.js            all clinic payments.js, newest first
+    // GET /api/clinic/payments.js?jobId=1    payment history of one job
     @GetMapping
     public List<ClinicPaymentResponse> getPayments(@RequestParam(required = false) Long jobId) {
         if (jobId != null) {

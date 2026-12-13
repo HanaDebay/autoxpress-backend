@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sales')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('sales')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Sales')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Sales</h1>
+            <button type="button" class="btn btn-accent" id="newSaleButton"
+                    data-bs-toggle="modal" data-bs-target="#saleModal">
+                <i class="bi bi-plus-lg"></i> New sale
+            </button>
+        </div>
+
+        <!-- Figures for the sales shown in the table below -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-receipt"></i> Sales shown</div>
+                    <div class="value" th:text="${#lists.size(sales)}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="stat-card success">
+                    <div class="label"><i class="bi bi-cash-stack"></i> Total value</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(totalValue, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="stat-card danger">
+                    <div class="label"><i class="bi bi-wallet2"></i> Outstanding balance</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(totalBalance, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+
+            <div class="toolbar">
+                <form class="row g-2" method="get" th:action="@{/sales}">
+                    <div class="col-12 col-md-3">
+                        <input type="text" name="invoice" class="form-control"
+                               placeholder="Invoice number" th:value="${invoice}">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <select name="customerId" class="form-select">
+                            <option value="">All customers</option>
+                            <option th:each="customer : ${customers}"
+                                    th:value="${customer.id}"
+                                    th:text="${customer.name}"
+                                    th:selected="${customer.id == selectedCustomerId}">Customer</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <select name="status" class="form-select">
+                            <option value="">All payment statuses</option>
+                            <option th:each="paymentStatus : ${paymentStatuses}"
+                                    th:value="${paymentStatus}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(paymentStatus, '_', ' ')))}"
+                                    th:selected="${paymentStatus == selectedStatus}">Status</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-auto">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a th:href="@{/sales}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th class="text-end">Total (UGX)</th>
+                        <th class="text-end">Paid (UGX)</th>
+                        <th class="text-end">Balance (UGX)</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="sale : ${sales}">
+                        <td class="fw-semibold">
+                            <a th:href="@{/sales/{id}(id=${sale.id})}" th:text="${sale.invoiceNumber}">INV-0001</a>
+                        </td>
+                        <td th:text="${#temporals.format(sale.saleDate, 'dd MMM yyyy HH:mm')}">01 Jan 2026</td>
+                        <td th:text="${sale.customerName}">Customer</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(sale.totalAmount, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(sale.amountPaid, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="text-end fw-semibold"
+                            th:text="${#numbers.formatDecimal(sale.balance, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${sale.paymentStatus.name() == 'FULLY_PAID'} ? 'badge-success'
+                                      : (${sale.paymentStatus.name() == 'PARTIALLY_PAID'} ? 'badge-warning' : 'badge-danger')"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(sale.paymentStatus, '_', ' ')))}">Status</span>
+                        </td>
+                        <td class="table-actions">
+                            <a class="btn btn-sm btn-outline-secondary"
+                               th:href="@{/sales/{id}(id=${sale.id})}">
+                                <i class="bi bi-receipt"></i> Invoice
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(sales)}">
+                        <td colspan="8" class="empty-state"
+                            th:text="${invoice != null or selectedCustomerId != null or selectedStatus != null} ? 'No sales match your filters' : 'No sales recorded yet'">
+                            No sales
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ================= New sale pop-up ================= -->
+<div class="modal fade" id="saleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="saleForm" method="post" th:action="@{/sales}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Register a sale</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+
+                    <div class="alert alert-warning py-2"
+                         th:if="${#lists.isEmpty(customers) or #lists.isEmpty(products)}">
+                        Register at least one customer and one product (with stock) before making a sale.
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="customerId">Customer *</label>
+                            <select class="form-select" id="customerId" name="customerId" required>
+                                <option value="">Choose customer...</option>
+                                <option th:each="customer : ${customers}"
+                                        th:value="${customer.id}"
+                                        th:text="${customer.name} + ' (' + ${customer.phone} + ')'">Customer</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold">Products</h6>
+                    <div class="text-muted small mb-2">
+                        Click the product box and start typing to find a product. Unit prices come from the product list.
+                    </div>
+
+                    <!-- The product lines are added here by sales.js -->
+                    <div id="itemRows"></div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addItemButton">
+                            <i class="bi bi-plus-lg"></i> Add product
+                        </button>
+                        <div>Sale total: <span class="batch-total">UGX <span id="saleTotal">0</span></span></div>
+                    </div>
+                    <div class="text-danger small mb-3 d-none" id="itemsError">
+                        Add at least one product to the sale.
+                    </div>
+
+                    <h6 class="fw-bold">Payment</h6>
+                    <div class="text-muted small mb-2">
+                        Leave the amount empty for a credit sale. The customer can pay later.
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="initialPaymentAmount">Amount paid now (UGX)</label>
+                            <input type="number" class="form-control" id="initialPaymentAmount"
+                                   name="initialPaymentAmount" min="0.01" step="0.01">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="initialPaymentMethod">Payment method</label>
+                            <select class="form-select" id="initialPaymentMethod" name="initialPaymentMethod">
+                                <option value="">Choose...</option>
+                                <option th:each="paymentMethod : ${paymentMethods}"
+                                        th:value="${paymentMethod}"
+                                        th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(paymentMethod, '_', ' ')))}">Method</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="initialPaymentReference">Reference number</label>
+                            <input type="text" class="form-control" id="initialPaymentReference"
+                                   name="initialPaymentReference" maxlength="50"
+                                   placeholder="Receipt or mobile money number">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end mt-3">
+                        <div>Balance after payment: <span class="batch-total">UGX <span id="saleBalance">0</span></span></div>
+                    </div>
+                    <div class="text-danger small mt-2 d-none" id="paidError">
+                        The amount paid now cannot be more than the sale total.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Register sale</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- One product line. sales.js copies it for every "Add product" click and sets the field names. -->
+<template id="itemRowTemplate">
+    <div class="row g-2 align-items-end item-row border-bottom pb-3 mb-3">
+        <div class="col-12 col-md-5">
+            <label class="form-label small">Product *</label>
+            <select class="form-select item-product" required>
+                <option value="">Choose product...</option>
+                <!-- Products with no stock cannot be chosen -->
+                <option th:each="product : ${products}"
+                        th:value="${product.id}"
+                        th:text="${product.name} + ' (' + ${product.quantityInStock} + ' in stock)'"
+                        th:data-price="${product.sellingPrice}"
+                        th:data-stock="${product.quantityInStock}"
+                        th:disabled="${product.quantityInStock == 0}">Product</option>
+            </select>
+        </div>
+        <div class="col-4 col-md-1">
+            <label class="form-label small">Qty *</label>
+            <input type="number" class="form-control item-quantity" min="1" step="1" required>
+        </div>
+        <div class="col-4 col-md-2">
+            <label class="form-label small">Unit price</label>
+            <input type="text" class="form-control item-price" readonly tabindex="-1">
+        </div>
+        <div class="col-4 col-md-3">
+            <label class="form-label small">Line total</label>
+            <input type="text" class="form-control item-total" readonly tabindex="-1">
+        </div>
+        <div class="col-12 col-md-1 text-end">
+            <button type="button" class="btn btn-sm btn-outline-danger remove-item-button"
+                    aria-label="Remove product"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+</template>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/sales.js}"></script>
+</body>
+</html>

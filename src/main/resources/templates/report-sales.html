@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sales report')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('reports')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Reports')}"></div>
+
+    <main class="content">
+        <div class="no-print">
+            <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+        </div>
+
+        <div class="page-header no-print">
+            <h1>Sales report</h1>
+            <div>
+                <a th:href="@{/reports}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> All reports
+                </a>
+                <button type="button" class="btn btn-accent" onclick="window.print()">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/report :: printHeader('Sales report', ${periodText})}"></div>
+
+        <!-- Choose the period: quick buttons, or any dates -->
+        <div class="panel mb-4 no-print">
+            <div class="toolbar">
+                <div class="btn-group flex-wrap mb-3" role="group">
+                    <a class="btn btn-outline-secondary" th:classappend="${activePeriod == 'TODAY'} ? 'active'"
+                       th:href="@{/reports/sales(period='TODAY')}">Today</a>
+                    <a class="btn btn-outline-secondary" th:classappend="${activePeriod == 'YESTERDAY'} ? 'active'"
+                       th:href="@{/reports/sales(period='YESTERDAY')}">Yesterday</a>
+                    <a class="btn btn-outline-secondary" th:classappend="${activePeriod == 'THIS_MONTH'} ? 'active'"
+                       th:href="@{/reports/sales(period='THIS_MONTH')}">This month</a>
+                    <a class="btn btn-outline-secondary" th:classappend="${activePeriod == 'LAST_MONTH'} ? 'active'"
+                       th:href="@{/reports/sales(period='LAST_MONTH')}">Last month</a>
+                </div>
+                <form class="row g-2 align-items-end" method="get" th:action="@{/reports/sales}">
+                    <div class="col-6 col-md-3">
+                        <label class="form-label" for="from">From</label>
+                        <input type="date" class="form-control" id="from" name="from" th:value="${fromDate}" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label" for="to">To</label>
+                        <input type="date" class="form-control" id="to" name="to" th:value="${toDate}" required>
+                    </div>
+                    <div class="col-12 col-md-auto">
+                        <button type="submit" class="btn btn-primary">Show report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="text-muted mb-3 no-print" th:text="'Period: ' + ${periodText}">Period</div>
+
+        <!-- The same figures as /api/reports/sales -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-receipt"></i> Number of sales</div>
+                    <div class="value" th:text="${report.numberOfSales}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card success">
+                    <div class="label"><i class="bi bi-graph-up"></i> Total sales</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(report.totalSales, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-cash-stack"></i> Paid so far</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(report.totalPaid, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card danger">
+                    <div class="label"><i class="bi bi-wallet2"></i> Outstanding</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(report.totalOutstanding, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+        </div>
+        <div class="text-muted small mb-4">
+            Fully paid: <strong th:text="${report.fullyPaidCount}">0</strong>
+            &nbsp;|&nbsp; Partially paid: <strong th:text="${report.partiallyPaidCount}">0</strong>
+            &nbsp;|&nbsp; Unpaid: <strong th:text="${report.unpaidCount}">0</strong>
+            &nbsp;|&nbsp; "Paid so far" counts every payment on these sales, including payments made after the period.
+        </div>
+
+        <!-- Sales per day: a chart and a table -->
+        <div class="row g-3 mb-4" th:unless="${#lists.isEmpty(dailyLines)}">
+            <div class="col-12 col-xl-7">
+                <div class="panel h-100">
+                    <div class="panel-header">Sales per day (UGX)</div>
+                    <div class="panel-body"><canvas id="salesChart" height="110"></canvas></div>
+                </div>
+            </div>
+            <div class="col-12 col-xl-5">
+                <div class="panel h-100">
+                    <div class="panel-header">Day by day</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th class="text-end">Sales</th>
+                                <th class="text-end">Total (UGX)</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="line : ${dailyLines}">
+                                <td th:text="${#temporals.format(line.date, 'EEE dd MMM yyyy')}">Date</td>
+                                <td class="text-end" th:text="${line.numberOfSales}">0</td>
+                                <td class="text-end fw-semibold"
+                                    th:text="${#numbers.formatDecimal(line.total, 1, 'COMMA', 0, 'POINT')}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Every sale in the period -->
+        <div class="panel">
+            <div class="panel-header">Sales in this period</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th class="text-end">Total (UGX)</th>
+                        <th class="text-end">Paid (UGX)</th>
+                        <th class="text-end">Balance (UGX)</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="sale : ${report.sales}">
+                        <td class="fw-semibold">
+                            <a th:href="@{/sales/{id}(id=${sale.id})}" th:text="${sale.invoiceNumber}">INV-0001</a>
+                        </td>
+                        <td th:text="${#temporals.format(sale.saleDate, 'dd MMM yyyy HH:mm')}">Date</td>
+                        <td th:text="${sale.customerName}">Customer</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(sale.totalAmount, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(sale.amountPaid, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(sale.balance, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${sale.paymentStatus.name() == 'FULLY_PAID'} ? 'badge-success'
+                                      : (${sale.paymentStatus.name() == 'PARTIALLY_PAID'} ? 'badge-warning' : 'badge-danger')"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(sale.paymentStatus, '_', ' ')))}">Status</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(report.sales)}">
+                        <td colspan="7" class="empty-state">No sales were made in this period</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.js"></script>
+<!-- th:inline="javascript" writes the lists from the controller into the page as JavaScript values -->
+<script th:inline="javascript">
+    const chartLabels = /*[[${chartLabels}]]*/ [];
+    const chartValues = /*[[${chartValues}]]*/ [];
+</script>
+<script th:src="@{/js/report-sales.js}"></script>
+</body>
+</html>

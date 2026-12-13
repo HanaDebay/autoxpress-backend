@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body class="login-page">
+
+<div class="error-page">
+    <div class="error-card">
+        <!-- Spring Boot gives the page a "status" value (404, 403, 400 ...) -->
+        <div class="error-code" th:text="${status}">404</div>
+
+        <div th:switch="${status}">
+            <div th:case="404">
+                <h1 class="h4 text-navy mt-3">Page not found</h1>
+                <p class="text-muted">
+                    The page you asked for does not exist or has moved.
+                    Check the address, or use one of the buttons below.
+                </p>
+            </div>
+            <div th:case="403">
+                <h1 class="h4 text-navy mt-3">You do not have permission</h1>
+                <p class="text-muted">
+                    Your account is not allowed to open this page. If you need access, ask an administrator.
+                </p>
+            </div>
+            <div th:case="*">
+                <h1 class="h4 text-navy mt-3">This request could not be processed</h1>
+                <p class="text-muted">Something in the request was not valid. Go back and try again.</p>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-center gap-2">
+            <a th:href="@{/}" class="btn btn-outline-secondary">Home page</a>
+            <a th:href="@{/dashboard}" class="btn btn-accent">Dashboard</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

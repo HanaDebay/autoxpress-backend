@@ -15,8 +15,8 @@ public class OpenApiConfig {
         Info info = new Info()
                 .title("AutoXpress Business Management API")
                 .version("1.0")
-                .description("Customers, suppliers, products, imports, inventory, "
-                        + "sales, payments, tire clinic and reports.");
+                .description("Customers, suppliers, products, imports.html, inventory, "
+                        + "sales, payments.js, tire clinic and reports.");
         return new OpenAPI().info(info);
     }
 }

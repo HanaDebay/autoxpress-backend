@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-// Clinic payments are kept separate from product-sale payments
+// Clinic payments.js are kept separate from product-sale payments.js
 @Entity
 @Table(name = "clinic_payments")
 public class ClinicPayment {

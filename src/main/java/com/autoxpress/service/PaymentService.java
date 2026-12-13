@@ -31,7 +31,7 @@ public class PaymentService {
 
     // ---------- Payment history ----------
 
-    // All payments, newest first
+    // All payments.js, newest first
     public List<PaymentResponse> getAllPayments() {
         List<Payment> payments = paymentRepository.findAll(Sort.by(Sort.Direction.DESC, "paymentDate"));
         return toResponseList(payments);
@@ -54,7 +54,7 @@ public class PaymentService {
 
     // ---------- Calculations ----------
 
-    // Total paid so far on a sale. SUM returns null when there are no payments yet,
+    // Total paid so far on a sale. SUM returns null when there are no payments.js yet,
     // so we turn null into zero here, in one place.
     public BigDecimal getAmountPaid(Long saleId) {
         BigDecimal total = paymentRepository.sumAmountPaidBySaleId(saleId);
@@ -77,12 +77,12 @@ public class PaymentService {
         return totalSales.subtract(totalPaid);
     }
 
-    // ---------- Recording payments ----------
+    // ---------- Recording payments.js ----------
 
     // Payment against an existing sale (called by the controller)
     @Transactional
     public PaymentResponse recordPayment(PaymentRequest request) {
-        // Lock the sale row so two simultaneous payments cannot both pass the balance check
+        // Lock the sale row so two simultaneous payments.js cannot both pass the balance check
         Sale sale = saleRepository.findByIdForUpdate(request.getSaleId())
                 .orElseThrow(() -> new ResourceNotFoundException("Sale", request.getSaleId()));
 

@@ -23,7 +23,7 @@ public class SaleResponse {
     private final List<SaleItemResponse> items = new ArrayList<>();
 
     // amountPaid, balance and paymentStatus are calculated by the service
-    // from the payments and passed in; they are not columns of the sales table.
+    // from the payments.js and passed in; they are not columns of the sales table.
     public SaleResponse(Sale sale, BigDecimal amountPaid, BigDecimal balance,
                         PaymentStatus paymentStatus) {
         this.id = sale.getId();

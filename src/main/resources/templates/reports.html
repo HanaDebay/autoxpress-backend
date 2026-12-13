@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('reports')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Reports')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Reports</h1>
+        </div>
+
+        <p class="text-muted">
+            Every report is calculated from the live data and can be printed. Choose one:
+        </p>
+
+        <div class="row g-3">
+            <div class="col-12 col-md-6 col-xl-4">
+                <a class="stat-link" th:href="@{/reports/sales(period='TODAY')}">
+                    <div class="panel h-100"><div class="panel-body">
+                        <div class="fw-bold text-navy"><i class="bi bi-calendar-day"></i> Daily sales</div>
+                        <div class="text-muted small">Sales made today, with payment status. Change the date to see any day.</div>
+                    </div></div>
+                </a>
+            </div>
+            <div class="col-12 col-md-6 col-xl-4">
+                <a class="stat-link" th:href="@{/reports/sales(period='THIS_MONTH')}">
+                    <div class="panel h-100"><div class="panel-body">
+                        <div class="fw-bold text-navy"><i class="bi bi-calendar-month"></i> Monthly sales</div>
+                        <div class="text-muted small">Sales this month, day by day, with a chart. Last month and custom dates too.</div>
+                    </div></div>
+                </a>
+            </div>
+            <div class="col-12 col-md-6 col-xl-4">
+                <a class="stat-link" th:href="@{/reports/inventory}">
+                    <div class="panel h-100"><div class="panel-body">
+                        <div class="fw-bold text-navy"><i class="bi bi-boxes"></i> Inventory</div>
+                        <div class="text-muted small">Stock levels, units per category and the value of the stock.</div>
+                    </div></div>
+                </a>
+            </div>
+            <div class="col-12 col-md-6 col-xl-4">
+                <a class="stat-link" th:href="@{/reports/inventory#lowStock}">
+                    <div class="panel h-100"><div class="panel-body">
+                        <div class="fw-bold text-navy"><i class="bi bi-exclamation-triangle"></i> Low-stock products</div>
+                        <div class="text-muted small">Products at or below their reorder level that need restocking.</div>
+                    </div></div>
+                </a>
+            </div>
+            <div class="col-12 col-md-6 col-xl-4">
+                <a class="stat-link" th:href="@{/credit}">
+                    <div class="panel h-100"><div class="panel-body">
+                        <div class="fw-bold text-navy"><i class="bi bi-wallet2"></i> Customer credit balances</div>
+                        <div class="text-muted small">Who owes money, how much, and for which invoices.</div>
+                    </div></div>
+                </a>
+            </div>
+            <div class="col-12 col-md-6 col-xl-4">
+                <a class="stat-link" th:href="@{/reports/payments}">
+                    <div class="panel h-100"><div class="panel-body">
+                        <div class="fw-bold text-navy"><i class="bi bi-cash-coin"></i> Payment history</div>
+                        <div class="text-muted small">Payments received in a period, by method.</div>
+                    </div></div>
+                </a>
+            </div>
+            <div class="col-12 col-md-6 col-xl-4">
+                <a class="stat-link" th:href="@{/reports/clinic}">
+                    <div class="panel h-100"><div class="panel-body">
+                        <div class="fw-bold text-navy"><i class="bi bi-tools"></i> Tire clinic revenue</div>
+                        <div class="text-muted small">Jobs by status, billed, revenue received and what is still owed.</div>
+                    </div></div>
+                </a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

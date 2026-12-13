@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-// Clinic payments are kept completely separate from product-sale payments
+// Clinic payments.js are kept completely separate from product-sale payments.js
 @Service
 @Transactional(readOnly = true)
 public class ClinicPaymentService {
@@ -31,7 +31,7 @@ public class ClinicPaymentService {
         this.clinicJobRepository = clinicJobRepository;
     }
 
-    // All clinic payments, newest first
+    // All clinic payments.js, newest first
     public List<ClinicPaymentResponse> getAllPayments() {
         List<ClinicPayment> payments = clinicPaymentRepository.findAll(
                 Sort.by(Sort.Direction.DESC, "paymentDate"));
@@ -47,7 +47,7 @@ public class ClinicPaymentService {
                 clinicPaymentRepository.findByClinicJobIdOrderByPaymentDateDesc(clinicJobId));
     }
 
-    // Total paid so far on a job. SUM returns null when there are no payments yet,
+    // Total paid so far on a job. SUM returns null when there are no payments.js yet,
     // so null becomes zero here, in one place.
     public BigDecimal getAmountPaid(Long clinicJobId) {
         BigDecimal total = clinicPaymentRepository.sumAmountPaidByClinicJobId(clinicJobId);
@@ -68,7 +68,7 @@ public class ClinicPaymentService {
 
     @Transactional
     public ClinicPaymentResponse recordPayment(ClinicPaymentRequest request) {
-        // Lock the job row so two simultaneous payments cannot both pass the balance check
+        // Lock the job row so two simultaneous payments.js cannot both pass the balance check
         ClinicJob job = clinicJobRepository.findByIdForUpdate(request.getClinicJobId())
                 .orElseThrow(() -> new ResourceNotFoundException("Clinic job", request.getClinicJobId()));
 

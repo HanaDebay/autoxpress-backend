@@ -19,7 +19,7 @@ import java.util.List;
 // Imports can be registered and read, but never edited or deleted:
 // a received batch is historical fact. Mistakes are corrected with stock adjustments.
 @RestController
-@RequestMapping("/api/imports")
+@RequestMapping("/api/imports.html")
 public class ImportController {
 
     private final ImportService importService;
@@ -28,8 +28,8 @@ public class ImportController {
         this.importService = importService;
     }
 
-    // GET /api/imports                 all imports, newest first
-    // GET /api/imports?supplierId=1    imports from one supplier
+    // GET /api/imports.html                 all imports.html, newest first
+    // GET /api/imports.html?supplierId=1    imports.html from one supplier
     @GetMapping
     public List<ImportBatchResponse> getImports(@RequestParam(required = false) Long supplierId) {
         if (supplierId != null) {

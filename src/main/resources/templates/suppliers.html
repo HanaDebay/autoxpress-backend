@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Suppliers')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('suppliers')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Suppliers')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Suppliers</h1>
+            <button type="button" class="btn btn-accent add-button"
+                    data-bs-toggle="modal" data-bs-target="#entityModal"
+                    data-title="Add supplier" th:data-url="@{/suppliers}">
+                <i class="bi bi-plus-lg"></i> Add supplier
+            </button>
+        </div>
+
+        <div class="panel">
+
+            <div class="toolbar">
+                <form class="row g-2" method="get" th:action="@{/suppliers}">
+                    <div class="col-12 col-md-6">
+                        <input type="text" name="search" class="form-control"
+                               placeholder="Search by name, country or contact person" th:value="${search}">
+                    </div>
+                    <div class="col-12 col-md-auto">
+                        <button type="submit" class="btn btn-primary">Search</button>
+                        <a th:href="@{/suppliers}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Country</th>
+                        <th>Contact person</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Address</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="supplier : ${suppliers}">
+                        <td class="fw-semibold" th:text="${supplier.name}">Name</td>
+                        <td th:text="${supplier.country}">Country</td>
+                        <td th:text="${supplier.contactPerson} ?: '-'">Contact</td>
+                        <td th:text="${supplier.phone} ?: '-'">Phone</td>
+                        <td th:text="${supplier.email} ?: '-'">Email</td>
+                        <td th:text="${supplier.address} ?: '-'">Address</td>
+                        <td class="table-actions">
+                            <button type="button" class="btn btn-sm btn-outline-secondary edit-button"
+                                    data-bs-toggle="modal" data-bs-target="#entityModal"
+                                    data-title="Edit supplier"
+                                    th:data-url="@{/suppliers/{id}/update(id=${supplier.id})}"
+                                    th:data-name="${supplier.name}"
+                                    th:data-country="${supplier.country}"
+                                    th:data-contact-person="${supplier.contactPerson}"
+                                    th:data-phone="${supplier.phone}"
+                                    th:data-email="${supplier.email}"
+                                    th:data-address="${supplier.address}">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger delete-button"
+                                    data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                    th:data-url="@{/suppliers/{id}/delete(id=${supplier.id})}"
+                                    th:data-name="${supplier.name}">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(suppliers)}">
+                        <td colspan="7" class="empty-state"
+                            th:text="${search != null} ? 'No suppliers match your search' : 'No suppliers registered yet'">
+                            No suppliers
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div class="modal fade" id="entityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="entityForm" method="post" th:action="@{/suppliers}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="entityModalTitle">Add supplier</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="name">Supplier name *</label>
+                            <input type="text" class="form-control" id="name" name="name" maxlength="150" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="country">Country *</label>
+                            <input type="text" class="form-control" id="country" name="country" maxlength="100" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="contactPerson">Contact person</label>
+                            <input type="text" class="form-control" id="contactPerson" name="contactPerson" maxlength="150">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="phone">Phone</label>
+                            <input type="text" class="form-control" id="phone" name="phone" maxlength="30">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="email">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" maxlength="150">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="address">Address</label>
+                            <input type="text" class="form-control" id="address" name="address" maxlength="255">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: deleteModal}"></div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/crud.js}"></script>
+</body>
+</html>

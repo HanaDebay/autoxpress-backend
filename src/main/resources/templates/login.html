@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body class="login-page">
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="login-brand">Auto<span>Xpress</span></div>
+        <div class="text-muted text-center mb-4">Business Management System</div>
+
+        <!-- One message for every kind of failure, so nobody can find out which usernames exist -->
+        <div class="alert alert-danger" th:if="${param.error}">
+            Invalid username or password, or the account is disabled.
+        </div>
+        <div class="alert alert-success" th:if="${param.logout}">
+            You have been signed out.
+        </div>
+
+        <!-- th:action adds the hidden CSRF token automatically -->
+        <form method="post" th:action="@{/login}">
+            <div class="mb-3">
+                <label class="form-label" for="username">Username</label>
+                <input type="text" class="form-control" id="username" name="username"
+                       autocomplete="username" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" class="form-control" id="password" name="password"
+                       autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-accent w-100">Sign in</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

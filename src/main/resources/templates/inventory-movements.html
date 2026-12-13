@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stock movements')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('inventory')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Inventory')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Inventory</h1>
+        </div>
+
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><a class="nav-link" th:href="@{/inventory}">Stock levels</a></li>
+            <li class="nav-item"><a class="nav-link active" th:href="@{/inventory/movements}">Movement history</a></li>
+        </ul>
+
+        <div class="panel">
+
+            <div class="toolbar">
+                <form class="row g-2" method="get" th:action="@{/inventory/movements}">
+                    <div class="col-12 col-md-5">
+                        <select name="productId" class="form-select">
+                            <option value="">All products</option>
+                            <option th:each="product : ${products}"
+                                    th:value="${product.id}"
+                                    th:text="${product.name}"
+                                    th:selected="${product.id == selectedProductId}">Product</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <select name="type" class="form-select">
+                            <option value="">All movement types</option>
+                            <option th:each="movementType : ${movementTypes}"
+                                    th:value="${movementType}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(movementType, '_', ' ')))}"
+                                    th:selected="${movementType == selectedType}">Type</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-auto">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a th:href="@{/inventory/movements}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Type</th>
+                        <th class="text-end">Quantity</th>
+                        <th>Reference</th>
+                        <th>Description</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="movement : ${movements}">
+                        <td th:text="${#temporals.format(movement.movementDate, 'dd MMM yyyy HH:mm')}">01 Jan 2026</td>
+                        <td class="fw-semibold" th:text="${movement.productName}">Product</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${movement.movementType.name() == 'IMPORT'} ? 'badge-success'
+                                      : (${movement.movementType.name() == 'SALE'} ? 'badge-navy' : 'badge-warning')"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(movement.movementType, '_', ' ')))}">Type</span>
+                        </td>
+                        <!-- Imports and "add stock" adjustments are + (green); sales and "remove stock" are - (red) -->
+                        <td class="text-end fw-semibold"
+                            th:classappend="${(movement.movementType.name() == 'IMPORT' or movement.movementType.name() == 'ADJUSTMENT_IN') ? 'text-success' : 'text-danger'}"
+                            th:text="${(movement.movementType.name() == 'IMPORT' or movement.movementType.name() == 'ADJUSTMENT_IN') ? '+' + movement.quantity : '-' + movement.quantity}">0</td>
+                        <td th:text="${movement.referenceType != null ? movement.referenceType + (movement.referenceId != null ? ' #' + movement.referenceId : '') : '-'}">-</td>
+                        <td th:text="${movement.description} ?: '-'">Description</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(movements)}">
+                        <td colspan="6" class="empty-state">No stock movements found</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="toolbar border-top border-bottom-0 text-muted small" th:if="${truncated}"
+                 th:text="'Showing the latest ' + ${maxRows} + ' movements. Use the filters to narrow the list.'">
+                Showing the latest movements.
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

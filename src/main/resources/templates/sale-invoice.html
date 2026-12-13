@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Invoice')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('sales')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Sales')}"></div>
+
+    <main class="content">
+        <!-- no-print: everything with this class is hidden when the page is printed -->
+        <div class="no-print">
+            <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+            <div class="page-header">
+                <h1>Invoice</h1>
+                <div>
+                    <a th:href="@{/sales}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to sales
+                    </a>
+                    <button type="button" class="btn btn-accent" onclick="window.print()">
+                        <i class="bi bi-printer"></i> Print invoice
+                    </button>
+                    <a th:if="${sale.balance > 0}" th:href="@{/payments(saleId=${sale.id})}" class="btn btn-primary">
+                        <i class="bi bi-cash-coin"></i> Record payment
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="invoice">
+
+            <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+                <div>
+                    <div class="invoice-company">Auto<span>Xpress</span> Uganda Limited</div>
+                    <div class="text-muted">Kisenyi, Kampala, Uganda</div>
+                </div>
+                <div class="text-md-end">
+                    <div class="invoice-title">INVOICE</div>
+                    <div class="fw-semibold" th:text="${sale.invoiceNumber}">INV-20261209-0001</div>
+                    <div class="text-muted"
+                         th:text="${#temporals.format(sale.saleDate, 'dd MMM yyyy HH:mm')}">09 Dec 2026</div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="text-muted small text-uppercase">Bill to</div>
+                <div class="fw-semibold" th:text="${customer.name}">Customer</div>
+                <div th:text="${customer.phone}">Phone</div>
+                <div th:if="${customer.address}" th:text="${customer.address}">Address</div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th class="text-end">Quantity</th>
+                        <th class="text-end">Unit price (UGX)</th>
+                        <th class="text-end">Line total (UGX)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item, rowStatus : ${sale.items}">
+                        <td th:text="${rowStatus.count}">1</td>
+                        <td th:text="${item.productName}">Product</td>
+                        <td class="text-end" th:text="${item.quantity}">0</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <table class="invoice-totals">
+                <tr>
+                    <td>Total</td>
+                    <td class="text-end fw-semibold"
+                        th:text="'UGX ' + ${#numbers.formatDecimal(sale.totalAmount, 1, 'COMMA', 0, 'POINT')}">UGX 0</td>
+                </tr>
+                <tr>
+                    <td>Amount paid</td>
+                    <td class="text-end"
+                        th:text="'UGX ' + ${#numbers.formatDecimal(sale.amountPaid, 1, 'COMMA', 0, 'POINT')}">UGX 0</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold">Balance due</td>
+                    <td class="text-end fw-bold"
+                        th:text="'UGX ' + ${#numbers.formatDecimal(sale.balance, 1, 'COMMA', 0, 'POINT')}">UGX 0</td>
+                </tr>
+                <tr>
+                    <td>Payment status</td>
+                    <td class="text-end">
+                        <span class="badge"
+                              th:classappend="${sale.paymentStatus.name() == 'FULLY_PAID'} ? 'badge-success'
+                                  : (${sale.paymentStatus.name() == 'PARTIALLY_PAID'} ? 'badge-warning' : 'badge-danger')"
+                              th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(sale.paymentStatus, '_', ' ')))}">Status</span>
+                    </td>
+                </tr>
+            </table>
+
+            <h6 class="fw-bold mt-4">Payments received</h6>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(payments)}">
+                <table class="table table-sm align-middle">
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Method</th>
+                        <th>Reference</th>
+                        <th class="text-end">Amount (UGX)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="payment : ${payments}">
+                        <td th:text="${#temporals.format(payment.paymentDate, 'dd MMM yyyy HH:mm')}">Date</td>
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(payment.paymentMethod, '_', ' ')))}">Method</td>
+                        <td th:text="${payment.referenceNumber} ?: '-'">Reference</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(payment.amountPaid, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-muted" th:if="${#lists.isEmpty(payments)}">
+                No payment has been received yet. This is a credit sale.
+            </div>
+
+            <div class="text-center text-muted small mt-5">Thank you for your business.</div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

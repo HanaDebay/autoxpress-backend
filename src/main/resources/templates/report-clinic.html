@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Clinic revenue report')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('reports')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Reports')}"></div>
+
+    <main class="content">
+        <div class="no-print">
+            <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+        </div>
+
+        <div class="page-header no-print">
+            <h1>Tire clinic revenue</h1>
+            <div>
+                <a th:href="@{/reports}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> All reports
+                </a>
+                <button type="button" class="btn btn-accent" onclick="window.print()">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/report :: printHeader('Tire clinic revenue', ${periodText})}"></div>
+
+        <div class="panel mb-4 no-print">
+            <div class="toolbar">
+                <form class="row g-2 align-items-end" method="get" th:action="@{/reports/clinic}">
+                    <div class="col-6 col-md-3">
+                        <label class="form-label" for="from">From</label>
+                        <input type="date" class="form-control" id="from" name="from" th:value="${fromDate}" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label" for="to">To</label>
+                        <input type="date" class="form-control" id="to" name="to" th:value="${toDate}" required>
+                    </div>
+                    <div class="col-12 col-md-auto">
+                        <button type="submit" class="btn btn-primary">Show report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- The chosen period -->
+        <h6 class="fw-bold" th:text="'Revenue in the period: ' + ${periodText}">Revenue in the period</h6>
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <div class="stat-card success">
+                    <div class="label"><i class="bi bi-cash-stack"></i> Revenue in this period</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(revenueInPeriod, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-receipt"></i> Payments in this period</div>
+                    <div class="value" th:text="${#lists.size(payments)}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All jobs: the same figures as /api/reports/clinic -->
+        <h6 class="fw-bold">All clinic jobs (every date)</h6>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-tools"></i> Total jobs</div>
+                    <div class="value" th:text="${report.totalJobs}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-receipt"></i> Total billed</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(report.totalBilled, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card success">
+                    <div class="label"><i class="bi bi-cash-coin"></i> Revenue received</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(report.revenueReceived, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card danger">
+                    <div class="label"><i class="bi bi-wallet2"></i> Still owed</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(report.outstandingBalance, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+        </div>
+        <div class="text-muted small mb-4">
+            Revenue means money actually received. Cancelled jobs are not counted as billed.
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12 col-lg-4">
+                <div class="panel h-100">
+                    <div class="panel-header">Jobs by status</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <tbody>
+                            <tr th:each="entry : ${report.jobsByStatus}">
+                                <td th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(entry.key, '_', ' ')))}">Status</td>
+                                <td class="text-end fw-semibold" th:text="${entry.value}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8">
+                <div class="panel h-100">
+                    <div class="panel-header">Clinic payments in this period</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Job</th>
+                                <th>Method</th>
+                                <th>Reference</th>
+                                <th class="text-end">Amount (UGX)</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="payment : ${payments}">
+                                <td th:text="${#temporals.format(payment.paymentDate, 'dd MMM yyyy HH:mm')}">Date</td>
+                                <td class="fw-semibold">
+                                    <a th:href="@{/clinic/jobs/{id}(id=${payment.clinicJobId})}"
+                                       th:text="${payment.jobNumber}">JOB-0001</a>
+                                </td>
+                                <td th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(payment.paymentMethod, '_', ' ')))}">Method</td>
+                                <td th:text="${payment.referenceNumber} ?: '-'">Reference</td>
+                                <td class="text-end fw-semibold"
+                                    th:text="${#numbers.formatDecimal(payment.amountPaid, 1, 'COMMA', 0, 'POINT')}">0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(payments)}">
+                                <td colspan="5" class="empty-state">No clinic payments were received in this period</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,610 @@
+/* =========================================================
+   AutoXpress: shared styles (loaded after Bootstrap)
+   Colours are defined once in :root, so the whole look can
+   be changed by editing these variables.
+   ========================================================= */
+:root {
+    --navy: #0B2545;
+    --navy-light: #13315C;
+    --orange: #F57C00;
+    --orange-dark: #D96C00;
+    --page-bg: #F4F6F9;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E3E7ED;
+    --success: #1E8E3E;
+    --warning: #F2A900;
+    --danger: #D32F2F;
+    --sidebar-width: 250px;
+}
+
+body {
+    background-color: var(--page-bg);
+    color: var(--text);
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 0.95rem;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    background-color: var(--navy);
+    overflow-y: auto;
+    z-index: 1040;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 1.25rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-brand .brand-text span {
+    color: var(--orange);
+}
+
+.sidebar-toggle {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: #cbd5e1;
+}
+.content {
+    padding: 1.5rem;
+    max-width: 1400px;    /* content stops growing beyond this width */
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.sidebar-toggle:hover {
+    color: #fff;
+}
+
+
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1.25rem;
+    color: #cbd5e1;
+    border-left: 4px solid transparent;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.sidebar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border-left-color: var(--orange);
+}
+
+/* Dark overlay behind the sidebar on small screens (shown by responsive.css) */
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    z-index: 1030;
+}
+
+/* ---------- Main area and top bar ---------- */
+.main {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    background-color: #fff;
+    border-bottom: 1px solid var(--border);
+}
+
+.topbar-title {
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.topbar-date {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* The menu button only appears on small screens (see responsive.css) */
+.menu-button {
+    display: none;
+    background: none;
+    border: 0;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--navy);
+}
+
+.content {
+    padding: 1.5rem;
+}
+
+/* ---------- Page heading ---------- */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+/* ---------- Summary cards ---------- */
+.stat-card {
+    height: 100%;
+    padding: 1rem 1.25rem;
+    background-color: #fff;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--orange);
+    border-radius: 0.5rem;
+}
+
+.stat-card .label {
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.stat-card .value {
+    margin-top: 0.25rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.stat-card.success { border-top-color: var(--success); }
+.stat-card.warning { border-top-color: var(--warning); }
+.stat-card.danger  { border-top-color: var(--danger); }
+
+/* ---------- Panels (a white box around a table or a form) ---------- */
+.panel {
+    background-color: #fff;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1.25rem;
+    font-weight: 600;
+    color: var(--navy);
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-body {
+    padding: 1.25rem;
+}
+
+/* ---------- Tables ---------- */
+.table thead th {
+    background-color: #EEF1F6;
+    color: var(--navy);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-bottom: 2px solid var(--border);
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.7rem 1rem;
+}
+
+.empty-state {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* ---------- Buttons ---------- */
+.btn-accent {
+    background-color: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+}
+
+.btn-accent:hover,
+.btn-accent:focus {
+    background-color: var(--orange-dark);
+    border-color: var(--orange-dark);
+    color: #fff;
+}
+
+/* Bootstrap's main button, recoloured navy */
+.btn-primary {
+    --bs-btn-bg: var(--navy);
+    --bs-btn-border-color: var(--navy);
+    --bs-btn-hover-bg: var(--navy-light);
+    --bs-btn-hover-border-color: var(--navy-light);
+    --bs-btn-active-bg: var(--navy-light);
+    --bs-btn-active-border-color: var(--navy-light);
+    --bs-btn-disabled-bg: var(--navy);
+    --bs-btn-disabled-border-color: var(--navy);
+}
+
+/* ---------- Status badges: green = good, amber = attention, red = problem ---------- */
+.badge-success { background-color: var(--success); color: #fff; }
+.badge-warning { background-color: var(--warning); color: #212529; }
+.badge-danger  { background-color: var(--danger); color: #fff; }
+.badge-navy    { background-color: var(--navy); color: #fff; }
+
+/* ---------- Forms ---------- */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 0.2rem rgba(245, 124, 0, 0.2);
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+/* ---------- Imports: the product lines in the form, and the expandable details row ---------- */
+.batch-total {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.details-row > td {
+    padding: 0 !important;
+    border-top: 0;
+    background-color: #F8F9FB;
+}
+
+/* ---------- Tabs (Inventory) and checkboxes in the same colours ---------- */
+.nav-tabs .nav-link {
+    color: var(--muted);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--navy);
+    font-weight: 600;
+    border-top: 3px solid var(--orange);
+}
+
+.form-check-input:checked {
+    background-color: var(--orange);
+    border-color: var(--orange);
+}
+
+/* ---------- Invoice ---------- */
+.invoice {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem;
+    background-color: #fff;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+}
+
+.invoice-company {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.invoice-company span {
+    color: var(--orange);
+}
+
+.invoice-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--navy);
+}
+
+.invoice-totals {
+    max-width: 320px;
+    margin-left: auto;
+}
+
+.invoice-totals td {
+    padding: 0.35rem 0;
+}
+
+/* Read-only boxes (unit price, line total) look slightly greyed out */
+.form-control[readonly] {
+    background-color: #F1F3F6;
+}
+
+@media print {
+    .invoice {
+        max-width: none;
+        padding: 0;
+        border: 0;
+    }
+}
+
+/* A summary card that is also a link */
+a.stat-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+a.stat-link:hover .stat-card {
+    border-color: var(--orange);
+}
+
+/* A form that sits inline next to other buttons */
+.inline-form {
+    display: inline;
+}
+
+/* ---------- Printing (invoices and reports) ---------- */
+@media print {
+    .sidebar,
+    .sidebar-backdrop,
+    .topbar,
+    .no-print {
+        display: none !important;
+    }
+
+    .main {
+        margin-left: 0 !important;
+    }
+
+    body {
+        background-color: #fff;
+    }
+
+      .panel,
+      .stat-card {
+          border: 0;
+      }
+  }
+    /* ---------- List pages: search bar and the Edit / Delete column ---------- */
+    .toolbar {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .table-actions {
+        text-align: right;
+        white-space: nowrap;
+    }
+
+/* ---------- Reports: a header that appears only on paper, and report cards that are links ---------- */
+.print-only {
+    display: none;
+}
+
+a.stat-link:hover .panel {
+    border-color: var(--orange);
+}
+
+@media print {
+    .print-only {
+        display: block !important;
+    }
+}
+
+/* ---------- Login page ---------- */
+.login-page {
+    background-color: var(--navy);
+}
+
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 2rem;
+    background-color: #fff;
+    border-radius: 0.5rem;
+}
+
+.login-brand {
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--navy);
+}
+
+.login-brand span {
+    color: var(--orange);
+}
+
+/* The signed-in user and the Logout button in the top bar */
+.topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 1rem;
+    color: var(--navy);
+    font-size: 0.9rem;
+}
+
+/* ---------- Public home page and error pages ---------- */
+.text-navy {
+    color: var(--navy);
+}
+
+.landing-nav {
+    background-color: var(--navy);
+}
+
+.landing-nav .navbar-brand {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.landing-nav .navbar-brand span {
+    color: var(--orange);
+}
+
+.hero {
+    padding: 4.5rem 0;
+    background-color: var(--navy);
+    color: #fff;
+}
+
+.hero h1 {
+    font-size: 2.4rem;
+    font-weight: 700;
+}
+
+.hero .lead {
+    color: #cbd5e1;
+}
+
+.hero .accent {
+    color: var(--orange);
+}
+
+.landing-section {
+    padding: 3rem 0;
+}
+
+.feature-card {
+    height: 100%;
+    padding: 1.5rem;
+    background-color: #fff;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--orange);
+    border-radius: 0.5rem;
+}
+
+.feature-card .icon {
+    font-size: 2rem;
+    color: var(--orange);
+}
+
+.feature-card h2 {
+    margin-top: 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.landing-footer {
+    padding: 1.25rem 0;
+    background-color: var(--navy);
+    color: #cbd5e1;
+    font-size: 0.85rem;
+}
+
+.error-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.error-card {
+    width: 100%;
+    max-width: 480px;
+    padding: 2.5rem 2rem;
+    background-color: #fff;
+    border-radius: 0.5rem;
+    text-align: center;
+}
+
+.error-code {
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--orange);
+}
+
+
+.sidebar,
+.main {
+    transition: width 0.2s ease, margin-left 0.2s ease;
+}
+
+@media (min-width: 992px) {
+
+    body.sidebar-collapsed .sidebar {
+        width: var(--sidebar-collapsed-width);
+    }
+
+    body.sidebar-collapsed .main {
+        margin-left: var(--sidebar-collapsed-width);
+    }
+
+    /* Hide the words, keep the icons */
+    body.sidebar-collapsed .nav-text {
+        display: none;
+    }
+
+       body.sidebar-collapsed .sidebar .nav-link {
+           justify-content: center;
+           padding: 0.85rem 0;
+           font-size: 1.35rem;
+       }
+
+    /* Replace the long brand name with "AX" */
+    body.sidebar-collapsed .sidebar-brand {
+        font-size: 0;
+        padding-left: 0;
+        padding-right: 0;
+        text-align: center;
+    }
+
+    /* Collapsed: hide the name, keep only the hamburger, centred */
+    body.sidebar-collapsed .brand-text {
+        display: none;
+    }
+
+       body.sidebar-collapsed .sidebar-brand {
+           padding-top: 1.2rem;
+           padding-bottom: 1.2rem;
+       }
+}
+
+/* ---------- Small icon-only buttons (Edit, Delete) ---------- */
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+}

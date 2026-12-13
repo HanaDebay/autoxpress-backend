@@ -12,7 +12,7 @@ public interface ImportBatchRepository extends JpaRepository<ImportBatch, Long> 
 
     boolean existsByBatchNumber(String batchNumber);
 
-    // Newest imports first
+    // Newest imports.html first
     List<ImportBatch> findAllByOrderByImportDateDesc();
 
     // "supplier.id" is written as SupplierId in a method name

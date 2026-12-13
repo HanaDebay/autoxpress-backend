@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payments')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('payments')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Payments')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Payments</h1>
+            <a th:href="@{/credit}" class="btn btn-outline-secondary">
+                <i class="bi bi-wallet2"></i> Credit management
+            </a>
+        </div>
+
+        <!-- Sales by payment status. Each card opens the Sales page with that filter. -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <a class="stat-link" th:href="@{/sales(status='FULLY_PAID')}">
+                    <div class="stat-card success">
+                        <div class="label"><i class="bi bi-check-circle"></i> Fully paid invoices</div>
+                        <div class="value" th:text="${fullyPaidCount}">0</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-md-4">
+                <a class="stat-link" th:href="@{/sales(status='PARTIALLY_PAID')}">
+                    <div class="stat-card warning">
+                        <div class="label"><i class="bi bi-hourglass-split"></i> Partially paid invoices</div>
+                        <div class="value" th:text="${partiallyPaidCount}">0</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-md-4">
+                <a class="stat-link" th:href="@{/sales(status='UNPAID')}">
+                    <div class="stat-card danger">
+                        <div class="label"><i class="bi bi-x-circle"></i> Unpaid invoices</div>
+                        <div class="value" th:text="${unpaidCount}">0</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- ================= Record a payment ================= -->
+        <div class="panel mb-4">
+            <div class="panel-header">Record a payment</div>
+            <div class="panel-body">
+
+                <div class="text-muted" th:if="${#lists.isEmpty(openInvoices)}">
+                    Every invoice is fully paid. There is nothing to collect.
+                </div>
+
+                <form id="paymentForm" method="post" th:action="@{/payments}"
+                      th:data-sales-url="@{/sales}"
+                      th:unless="${#lists.isEmpty(openInvoices)}">
+                    <div class="row g-3">
+                        <div class="col-12 col-lg-8">
+                            <label class="form-label" for="saleId">Invoice with an outstanding balance *</label>
+                            <select class="form-select" id="saleId" name="saleId" required>
+                                <option value="">Choose an invoice...</option>
+                                <!-- The data-* attributes let the script show the amounts without asking the server -->
+                                <option th:each="sale : ${openInvoices}"
+                                        th:value="${sale.id}"
+                                        th:selected="${sale.id == selectedSaleId}"
+                                        th:data-total="${sale.totalAmount}"
+                                        th:data-paid="${sale.amountPaid}"
+                                        th:data-balance="${sale.balance}"
+                                        th:text="${sale.invoiceNumber} + ' - ' + ${sale.customerName} + ' - balance UGX ' + ${#numbers.formatDecimal(sale.balance, 1, 'COMMA', 0, 'POINT')}">
+                                    Invoice
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Filled in by payments.js.js when an invoice is chosen -->
+                        <div class="col-12">
+                            <div id="invoiceSummary" class="alert alert-secondary py-2 mb-0 d-none">
+                                Total: UGX <strong id="sumTotal">0</strong>
+                                &nbsp;|&nbsp; Paid so far: UGX <strong id="sumPaid">0</strong>
+                                &nbsp;|&nbsp; Balance: UGX <strong id="sumBalance">0</strong>
+                                &nbsp;|&nbsp; <a id="invoiceLink" href="#">View invoice</a>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="amountPaid">Amount paid (UGX) *</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="amountPaid" name="amountPaid"
+                                       min="0.01" step="0.01" required>
+                                <button type="button" class="btn btn-outline-secondary" id="payFullButton" disabled>
+                                    Full balance
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="paymentMethod">Payment method *</label>
+                            <select class="form-select" id="paymentMethod" name="paymentMethod" required>
+                                <option value="">Choose...</option>
+                                <option th:each="paymentMethod : ${paymentMethods}"
+                                        th:value="${paymentMethod}"
+                                        th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(paymentMethod, '_', ' ')))}">Method</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="referenceNumber">Reference number</label>
+                            <input type="text" class="form-control" id="referenceNumber" name="referenceNumber"
+                                   maxlength="50" placeholder="Receipt or mobile money number">
+                        </div>
+                        <div class="col-12">
+                            <div class="text-danger small d-none" id="amountError">
+                                The amount cannot be more than the outstanding balance.
+                            </div>
+                            <button type="submit" class="btn btn-accent">
+                                <i class="bi bi-check-lg"></i> Record payment
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================= Payment history ================= -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>Payment history</span>
+                <span class="text-muted fw-normal small">
+                    Total shown: UGX
+                    <span class="fw-bold text-navy"
+                          th:text="${#numbers.formatDecimal(totalShown, 1, 'COMMA', 0, 'POINT')}">0</span>
+                </span>
+            </div>
+
+            <div class="toolbar">
+                <form class="row g-2" method="get" th:action="@{/payments}">
+                    <div class="col-12 col-md-4">
+                        <input type="text" name="invoice" class="form-control"
+                               placeholder="Invoice number" th:value="${invoice}">
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <select name="method" class="form-select">
+                            <option value="">All payment methods</option>
+                            <option th:each="paymentMethod : ${paymentMethods}"
+                                    th:value="${paymentMethod}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(paymentMethod, '_', ' ')))}"
+                                    th:selected="${paymentMethod == selectedMethod}">Method</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-auto">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a th:href="@{/payments}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Invoice</th>
+                        <th>Method</th>
+                        <th>Reference</th>
+                        <th class="text-end">Amount (UGX)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="payment : ${payments}">
+                        <td th:text="${#temporals.format(payment.paymentDate, 'dd MMM yyyy HH:mm')}">Date</td>
+                        <td class="fw-semibold">
+                            <a th:href="@{/sales/{id}(id=${payment.saleId})}"
+                               th:text="${payment.invoiceNumber}">INV-0001</a>
+                        </td>
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(payment.paymentMethod, '_', ' ')))}">Method</td>
+                        <td th:text="${payment.referenceNumber} ?: '-'">Reference</td>
+                        <td class="text-end fw-semibold"
+                            th:text="${#numbers.formatDecimal(payment.amountPaid, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(payments)}">
+                        <td colspan="5" class="empty-state"
+                            th:text="${invoice != null or selectedMethod != null} ? 'No payments match your filters' : 'No payments recorded yet'">
+                            No payments
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/payments.js}"></script>
+</body>
+</html>

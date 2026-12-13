@@ -106,7 +106,7 @@ public class InventoryService {
         return new StockMovementResponse(movement);
     }
 
-    // Adds stock and records the movement. Used by imports and positive adjustments.
+    // Adds stock and records the movement. Used by imports.html and positive adjustments.
     // @Transactional joins the caller's transaction, so the stock change and the
     // business record (e.g. the import batch) are saved or rolled back together.
     @Transactional

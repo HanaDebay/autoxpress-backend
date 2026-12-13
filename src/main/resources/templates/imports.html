@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Imports')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('imports')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Imports')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Imports</h1>
+            <button type="button" class="btn btn-accent" id="newImportButton"
+                    data-bs-toggle="modal" data-bs-target="#importModal">
+                <i class="bi bi-plus-lg"></i> New import
+            </button>
+        </div>
+
+        <!-- Previous import batches. "View" expands the products of that batch. -->
+        <div class="panel">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Batch</th>
+                        <th>Import date</th>
+                        <th>Supplier</th>
+                        <th>Country</th>
+                        <th class="text-end">Products</th>
+                        <th class="text-end">Total value (UGX)</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <!-- th:block repeats TWO rows for every batch: the summary and the hidden details -->
+                    <th:block th:each="importBatch : ${imports}">
+                        <tr>
+                            <td class="fw-semibold" th:text="${importBatch.batchNumber}">BATCH-2026-0001</td>
+                            <td th:text="${#temporals.format(importBatch.importDate, 'dd MMM yyyy')}">01 Jan 2026</td>
+                            <td th:text="${importBatch.supplierName}">Supplier</td>
+                            <td th:text="${importBatch.countryOfOrigin}">Country</td>
+                            <td class="text-end" th:text="${#lists.size(importBatch.items)}">0</td>
+                            <td class="text-end fw-semibold"
+                                th:text="${#numbers.formatDecimal(importBatch.totalValue, 1, 'COMMA', 0, 'POINT')}">0</td>
+                            <td class="table-actions">
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                        data-bs-toggle="collapse"
+                                        th:data-bs-target="'#items-' + ${importBatch.id}">
+                                    <i class="bi bi-eye"></i> View
+                                </button>
+                            </td>
+                        </tr>
+                        <tr class="details-row">
+                            <td colspan="7">
+                                <div class="collapse" th:id="'items-' + ${importBatch.id}">
+                                    <div class="p-3">
+                                        <div class="text-muted small mb-2" th:if="${importBatch.notes}"
+                                             th:text="'Notes: ' + ${importBatch.notes}">Notes</div>
+                                        <table class="table table-sm mb-0">
+                                            <thead>
+                                            <tr>
+                                                <th>Product</th>
+                                                <th class="text-end">Quantity</th>
+                                                <th class="text-end">Unit cost (UGX)</th>
+                                                <th class="text-end">Planned selling price (UGX)</th>
+                                                <th class="text-end">Line total (UGX)</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            <tr th:each="item : ${importBatch.items}">
+                                                <td th:text="${item.productName}">Product</td>
+                                                <td class="text-end" th:text="${item.quantity}">0</td>
+                                                <td class="text-end"
+                                                    th:text="${#numbers.formatDecimal(item.unitPurchaseCost, 1, 'COMMA', 0, 'POINT')}">0</td>
+                                                <td class="text-end"
+                                                    th:text="${item.unitSellingPrice != null} ? ${#numbers.formatDecimal(item.unitSellingPrice, 1, 'COMMA', 0, 'POINT')} : '-'">-</td>
+                                                <td class="text-end"
+                                                    th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'COMMA', 0, 'POINT')}">0</td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </th:block>
+                    <tr th:if="${#lists.isEmpty(imports)}">
+                        <td colspan="7" class="empty-state">No imports registered yet</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ================= New import pop-up ================= -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="importForm" method="post" th:action="@{/imports}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Register an import batch</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+
+                    <div class="alert alert-warning py-2"
+                         th:if="${#lists.isEmpty(suppliers) or #lists.isEmpty(products)}">
+                        Register at least one supplier and one product before recording an import.
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="supplierId">Supplier *</label>
+                            <select class="form-select" id="supplierId" name="supplierId" required>
+                                <option value="">Choose supplier...</option>
+                                <!-- data-country lets the script fill in the country of origin -->
+                                <option th:each="supplier : ${suppliers}"
+                                        th:value="${supplier.id}"
+                                        th:text="${supplier.name}"
+                                        th:data-country="${supplier.country}">Supplier</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="countryOfOrigin">Country of origin *</label>
+                            <input type="text" class="form-control" id="countryOfOrigin"
+                                   name="countryOfOrigin" maxlength="100" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="importDate">Import date *</label>
+                            <input type="date" class="form-control" id="importDate" name="importDate" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="notes">Notes</label>
+                            <input type="text" class="form-control" id="notes" name="notes" maxlength="500">
+                        </div>
+                    </div>
+
+                    <h6 class="text-navy fw-bold">Products in this batch</h6>
+
+                    <!-- The product lines are added here by imports.js -->
+                    <div id="itemRows"></div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addItemButton">
+                            <i class="bi bi-plus-lg"></i> Add product
+                        </button>
+                        <div>Batch total: <span class="batch-total">UGX <span id="batchTotal">0</span></span></div>
+                    </div>
+                    <div class="text-danger small mt-2 d-none" id="itemsError">
+                        Add at least one product to the batch.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Register import</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- One product line. The script copies this template for every "Add product" click.
+     The field names (items[0].productId ...) are set by the script. -->
+<template id="itemRowTemplate">
+    <div class="row g-2 align-items-end item-row border-bottom pb-3 mb-3">
+        <div class="col-12 col-md-3">
+            <label class="form-label small">Product *</label>
+            <select class="form-select item-product" required>
+                <option value="">Choose product...</option>
+                <option th:each="product : ${products}"
+                        th:value="${product.id}"
+                        th:text="${product.name}"
+                        th:data-price="${product.sellingPrice}">Product</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small">Quantity *</label>
+            <input type="number" class="form-control item-quantity" min="1" step="1" required>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small">Unit cost (UGX) *</label>
+            <input type="number" class="form-control item-cost" min="0.01" step="0.01" required>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small">Selling price (optional)</label>
+            <input type="number" class="form-control item-price" min="0.01" step="0.01">
+        </div>
+        <div class="col-5 col-md-2">
+            <label class="form-label small">Line total</label>
+            <input type="text" class="form-control item-total" readonly tabindex="-1">
+        </div>
+        <div class="col-1 col-md-1 text-end">
+            <button type="button" class="btn btn-sm btn-outline-danger remove-item-button"
+                    aria-label="Remove product"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+</template>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/imports.js}"></script>
+</body>
+</html>

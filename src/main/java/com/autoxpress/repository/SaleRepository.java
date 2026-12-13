@@ -35,11 +35,11 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
     BigDecimal sumTotalAmountBetween(@Param("start") LocalDateTime start,
                                      @Param("end") LocalDateTime end);
 
-    // Total value of ALL sales ever (used with total payments to find outstanding credit)
+    // Total value of ALL sales ever (used with total payments.js to find outstanding credit)
     @Query("SELECT SUM(s.totalAmount) FROM Sale s")
     BigDecimal sumAllTotalAmount();
 
-    // Sales that still have a balance: total is greater than the sum of their payments
+    // Sales that still have a balance: total is greater than the sum of their payments.js
     @Query("SELECT s FROM Sale s WHERE s.totalAmount > "
             + "(SELECT COALESCE(SUM(p.amountPaid), 0) FROM Payment p WHERE p.sale = s) "
             + "ORDER BY s.saleDate")
@@ -55,7 +55,7 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
     boolean existsByCustomerId(Long customerId);
 
     // Loads a sale and LOCKS its row until the transaction ends (SELECT ... FOR UPDATE).
-    // Used when recording a payment so two payments cannot be checked against
+    // Used when recording a payment so two payments.js cannot be checked against
     // the same old balance at the same time.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT s FROM Sale s WHERE s.id = :id")

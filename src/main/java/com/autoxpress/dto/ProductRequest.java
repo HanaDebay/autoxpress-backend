@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 // Data the client sends to register or update a product.
 // There is deliberately NO quantity field: stock changes only through
-// imports, sales and stock adjustments, so every change leaves a StockMovement record.
+// imports.html, sales and stock adjustments, so every change leaves a StockMovement record.
 public class ProductRequest {
 
     @NotBlank(message = "Product name is required")

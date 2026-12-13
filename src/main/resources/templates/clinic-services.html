@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Clinic price list')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('clinic')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Tire clinic')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Clinic price list</h1>
+            <div>
+                <a th:href="@{/clinic}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to jobs
+                </a>
+                <button type="button" class="btn btn-accent add-button" th:if="${isAdmin}"
+                        data-bs-toggle="modal" data-bs-target="#entityModal"
+                        data-title="Add service" th:data-url="@{/clinic/services}">
+                    <i class="bi bi-plus-lg"></i> Add service
+                </button>
+            </div>
+        </div>
+
+        <div class="panel">
+
+            <div class="toolbar">
+                <form class="row g-2" method="get" th:action="@{/clinic/services}">
+                    <div class="col-12 col-md-6">
+                        <input type="text" name="search" class="form-control"
+                               placeholder="Search by service name" th:value="${search}">
+                    </div>
+                    <div class="col-12 col-md-auto">
+                        <button type="submit" class="btn btn-primary">Search</button>
+                        <a th:href="@{/clinic/services}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Description</th>
+                        <th class="text-end">Standard charge (UGX)</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="service : ${services}">
+                        <td class="fw-semibold" th:text="${service.name}">Service</td>
+                        <td th:text="${service.description} ?: '-'">Description</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(service.standardCharge, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="table-actions">
+                            <button type="button" class="btn btn-sm btn-outline-secondary edit-button" th:if="${isAdmin}"
+                                    data-bs-toggle="modal" data-bs-target="#entityModal"
+                                    data-title="Edit service"
+                                    th:data-url="@{/clinic/services/{id}/update(id=${service.id})}"
+                                    th:data-name="${service.name}"
+                                    th:data-description="${service.description}"
+                                    th:data-standard-charge="${service.standardCharge}">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger delete-button" th:if="${isAdmin}"
+                                    data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                    th:data-url="@{/clinic/services/{id}/delete(id=${service.id})}"
+                                    th:data-name="${service.name}">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(services)}">
+                        <td colspan="4" class="empty-state"
+                            th:text="${search != null} ? 'No services match your search' : 'No services in the price list yet'">
+                            No services
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Add / edit pop-up (same pattern as customers; crud.js fills it) -->
+<div class="modal fade" id="entityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="entityForm" method="post" th:action="@{/clinic/services}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="entityModalTitle">Add service</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="name">Service name *</label>
+                            <input type="text" class="form-control" id="name" name="name" maxlength="100" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="description">Description</label>
+                            <input type="text" class="form-control" id="description" name="description" maxlength="255">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="standardCharge">Standard charge (UGX) *</label>
+                            <input type="number" class="form-control" id="standardCharge" name="standardCharge"
+                                   min="1" step="0.01" required>
+                        </div>
+                        <div class="col-12">
+                            <div class="alert alert-secondary mb-0 py-2 small">
+                                <i class="bi bi-info-circle"></i>
+                                A new standard charge applies to future jobs only. Jobs already recorded keep their price.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: deleteModal}"></div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/crud.js}"></script>
+</body>
+</html>

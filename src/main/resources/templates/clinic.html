@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tire clinic')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('clinic')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Tire clinic')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Tire clinic</h1>
+            <div>
+                <a th:href="@{/clinic/services}" class="btn btn-outline-secondary">
+                    <i class="bi bi-tags"></i> Price list
+                </a>
+                <button type="button" class="btn btn-accent" id="newJobButton"
+                        data-bs-toggle="modal" data-bs-target="#jobModal">
+                    <i class="bi bi-plus-lg"></i> New job
+                </button>
+            </div>
+        </div>
+
+        <!-- Jobs by status. Each card opens the list filtered by that status. -->
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-4 col-xl" th:each="jobStatus : ${statuses}">
+                <a class="stat-link" th:href="@{/clinic(status=${jobStatus})}">
+                    <div class="stat-card"
+                         th:classappend="${jobStatus.name() == 'COLLECTED'} ? 'success'
+                             : (${jobStatus.name() == 'IN_PROGRESS'} ? 'warning'
+                             : (${jobStatus.name() == 'CANCELLED'} ? 'danger' : ''))">
+                        <div class="label"
+                             th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(jobStatus, '_', ' ')))}">Status</div>
+                        <div class="value" th:text="${report.jobsByStatus[jobStatus.name()]}">0</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Clinic money: the same figures as /api/reports/clinic. Kept separate from product sales. -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-receipt"></i> Total billed</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(report.totalBilled, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="stat-card success">
+                    <div class="label"><i class="bi bi-cash-stack"></i> Revenue received</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(report.revenueReceived, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="stat-card danger">
+                    <div class="label"><i class="bi bi-wallet2"></i> Still owed</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(report.outstandingBalance, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+
+            <div class="toolbar">
+                <form class="row g-2" method="get" th:action="@{/clinic}">
+                    <div class="col-12 col-md-3">
+                        <input type="text" name="vehicle" class="form-control text-uppercase"
+                               placeholder="Number plate" th:value="${vehicle}">
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <select name="status" class="form-select">
+                            <option value="">All statuses</option>
+                            <option th:each="statusOption : ${statuses}"
+                                    th:value="${statusOption}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(statusOption, '_', ' ')))}"
+                                    th:selected="${statusOption == selectedStatus}">Status</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <select name="customerId" class="form-select">
+                            <option value="">All customers</option>
+                            <option th:each="customer : ${customers}"
+                                    th:value="${customer.id}"
+                                    th:text="${customer.name}"
+                                    th:selected="${customer.id == selectedCustomerId}">Customer</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-auto">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a th:href="@{/clinic}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Job</th>
+                        <th>Received</th>
+                        <th>Customer</th>
+                        <th>Vehicle</th>
+                        <th>Tyre</th>
+                        <th>Status</th>
+                        <th class="text-end">Total (UGX)</th>
+                        <th class="text-end">Balance (UGX)</th>
+                        <th>Payment</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="job : ${jobs}">
+                        <td class="fw-semibold">
+                            <a th:href="@{/clinic/jobs/{id}(id=${job.id})}" th:text="${job.jobNumber}">JOB-0001</a>
+                        </td>
+                        <td th:text="${#temporals.format(job.receivedDate, 'dd MMM yyyy')}">01 Jan 2026</td>
+                        <td th:text="${job.customerName}">Customer</td>
+                        <td th:text="${job.vehicleRegistration} ?: '-'">Plate</td>
+                        <td th:text="${job.tyreDescription}">Tyre</td>
+                        <td><span th:replace="~{fragments/clinic :: jobStatusBadge(${job.status})}"></span></td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(job.totalCharge, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="text-end fw-semibold"
+                            th:text="${#numbers.formatDecimal(job.balance, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td>
+                            <!-- A job with no services has nothing to pay yet -->
+                            <span th:if="${job.totalCharge > 0}"
+                                  th:replace="~{fragments/clinic :: paymentStatusBadge(${job.paymentStatus})}"></span>
+                            <span class="text-muted" th:unless="${job.totalCharge > 0}">No charges</span>
+                        </td>
+                        <td class="table-actions">
+                            <a class="btn btn-sm btn-outline-secondary"
+                               th:href="@{/clinic/jobs/{id}(id=${job.id})}">
+                                <i class="bi bi-eye"></i> Open
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(jobs)}">
+                        <td colspan="10" class="empty-state"
+                            th:text="${vehicle != null or selectedStatus != null or selectedCustomerId != null} ? 'No jobs match your filters' : 'No clinic jobs registered yet'">
+                            No jobs
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ================= New job pop-up ================= -->
+<div class="modal fade" id="jobModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="jobForm" method="post" th:action="@{/clinic/jobs}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Register a clinic job</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+
+                    <div class="alert alert-warning py-2" th:if="${#lists.isEmpty(customers)}">
+                        Register a customer before registering a clinic job.
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="customerId">Customer *</label>
+                            <select class="form-select" id="customerId" name="customerId" required>
+                                <option value="">Choose customer...</option>
+                                <option th:each="customer : ${customers}"
+                                        th:value="${customer.id}"
+                                        th:text="${customer.name} + ' (' + ${customer.phone} + ')'">Customer</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="vehicleRegistration">Vehicle number plate</label>
+                            <input type="text" class="form-control text-uppercase" id="vehicleRegistration"
+                                   name="vehicleRegistration" maxlength="20" placeholder="e.g. UBA 123X">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="tyreDescription">Tyre description *</label>
+                            <input type="text" class="form-control" id="tyreDescription" name="tyreDescription"
+                                   maxlength="255" required placeholder="e.g. Front left 205/55R16">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="reportedProblem">Reported problem *</label>
+                            <input type="text" class="form-control" id="reportedProblem" name="reportedProblem"
+                                   maxlength="500" required placeholder="e.g. Slow puncture">
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold">Services</h6>
+                    <div class="text-muted small mb-2">
+                        Optional now: services can also be added later on the job page.
+                        Leave the charge empty to use the standard charge.
+                    </div>
+
+                    <!-- The service lines are added here by clinic.js -->
+                    <div id="serviceRows"></div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addServiceButton">
+                            <i class="bi bi-plus-lg"></i> Add service
+                        </button>
+                        <div>Job total: <span class="batch-total">UGX <span id="jobTotal">0</span></span></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Register job</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- One service line. clinic.js copies it for every "Add service" click and sets the field names. -->
+<template id="serviceRowTemplate">
+    <div class="row g-2 align-items-end service-row border-bottom pb-3 mb-3">
+        <div class="col-12 col-md-5">
+            <label class="form-label small">Service *</label>
+            <select class="form-select service-select" required>
+                <option value="">Choose service...</option>
+                <option th:each="service : ${services}"
+                        th:value="${service.id}"
+                        th:text="${service.name} + ' (UGX ' + ${#numbers.formatDecimal(service.standardCharge, 1, 'COMMA', 0, 'POINT')} + ')'"
+                        th:data-charge="${service.standardCharge}">Service</option>
+            </select>
+        </div>
+        <div class="col-4 col-md-1">
+            <label class="form-label small">Qty *</label>
+            <input type="number" class="form-control service-quantity" min="1" step="1" value="1" required>
+        </div>
+        <div class="col-8 col-md-2">
+            <label class="form-label small">Charge (optional)</label>
+            <input type="number" class="form-control service-charge" min="0.01" step="0.01"
+                   placeholder="Standard">
+        </div>
+        <div class="col-8 col-md-3">
+            <label class="form-label small">Line total</label>
+            <input type="text" class="form-control service-total" readonly tabindex="-1">
+        </div>
+        <div class="col-4 col-md-1 text-end">
+            <button type="button" class="btn btn-sm btn-outline-danger remove-service-button"
+                    aria-label="Remove service"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+</template>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/clinic.js}"></script>
+</body>
+</html>

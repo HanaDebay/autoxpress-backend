@@ -203,7 +203,7 @@ public class ClinicManagementService {
             BigDecimal paid = clinicPaymentService.getAmountPaid(jobId);
             if (paid.compareTo(BigDecimal.ZERO) > 0) {
                 throw new BusinessRuleException(
-                        "A job with payments cannot be cancelled (refunds are not supported yet)");
+                        "A job with payments.js cannot be cancelled (refunds are not supported yet)");
             }
         }
 

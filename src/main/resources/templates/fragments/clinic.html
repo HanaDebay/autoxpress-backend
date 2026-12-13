@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Badge for a job status. Use: th:replace="~{fragments/clinic :: jobStatusBadge(${job.status})}" -->
+<span class="badge" th:fragment="jobStatusBadge(jobStatus)"
+      th:classappend="${jobStatus.name() == 'COLLECTED'} ? 'badge-success'
+          : (${jobStatus.name() == 'IN_PROGRESS'} ? 'badge-warning'
+          : (${jobStatus.name() == 'CANCELLED'} ? 'badge-danger' : 'badge-navy'))"
+      th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(jobStatus, '_', ' ')))}">Status</span>
+
+<!-- Badge for a payment status. Use: th:replace="~{fragments/clinic :: paymentStatusBadge(${job.paymentStatus})}" -->
+<span class="badge" th:fragment="paymentStatusBadge(paymentStatus)"
+      th:classappend="${paymentStatus.name() == 'FULLY_PAID'} ? 'badge-success'
+          : (${paymentStatus.name() == 'PARTIALLY_PAID'} ? 'badge-warning' : 'badge-danger')"
+      th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(paymentStatus, '_', ' ')))}">Status</span>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Welcome')}"></head>
+<body>
+
+<nav class="navbar landing-nav">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">Auto<span>Xpress</span></a>
+        <!-- currentUserName exists only when somebody is signed in -->
+        <a th:if="${currentUserName == null}" th:href="@{/login}" class="btn btn-accent">
+            <i class="bi bi-box-arrow-in-right"></i> Staff login
+        </a>
+        <a th:if="${currentUserName != null}" th:href="@{/dashboard}" class="btn btn-accent">
+            <i class="bi bi-speedometer2"></i> Open dashboard
+        </a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="container">
+        <h1>Tyres, spare parts and <span class="accent">tire care</span> in Kisenyi, Kampala</h1>
+        <p class="lead mt-3 mb-0">
+            AutoXpress Uganda Limited imports and sells brand-new and used tyres and automotive spare parts
+            to individuals and organizations, and repairs damaged tyres in our tire clinic.
+        </p>
+    </div>
+</section>
+
+<section class="landing-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-12 col-md-4">
+                <div class="feature-card">
+                    <div class="icon"><i class="bi bi-record-circle"></i></div>
+                    <h2>New and used tyres</h2>
+                    <p class="text-muted mb-0">Brand-new and used tyres for different vehicles.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="feature-card">
+                    <div class="icon"><i class="bi bi-box-seam"></i></div>
+                    <h2>Imported spare parts</h2>
+                    <p class="text-muted mb-0">
+                        Automotive spare parts imported from Italy, Germany, Japan, Kenya and China.
+                    </p>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="feature-card">
+                    <div class="icon"><i class="bi bi-tools"></i></div>
+                    <h2>Tire clinic</h2>
+                    <p class="text-muted mb-0">We repair and service damaged tyres.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="landing-section pt-0">
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">Visit us</div>
+            <div class="panel-body">
+                <p class="mb-2"><i class="bi bi-geo-alt text-navy"></i> <strong>Location:</strong> Kisenyi, Kampala, Uganda</p>
+                <!-- Each detail is shown only when it has been filled in (application.properties) -->
+                <p class="mb-2" th:if="${!#strings.isEmpty(contactPhone)}">
+                    <i class="bi bi-telephone text-navy"></i> <strong>Phone:</strong>
+                    <span th:text="${contactPhone}">phone</span>
+                </p>
+                <p class="mb-2" th:if="${!#strings.isEmpty(contactEmail)}">
+                    <i class="bi bi-envelope text-navy"></i> <strong>Email:</strong>
+                    <span th:text="${contactEmail}">email</span>
+                </p>
+                <p class="mb-0" th:if="${!#strings.isEmpty(openingHours)}">
+                    <i class="bi bi-clock text-navy"></i> <strong>Opening hours:</strong>
+                    <span th:text="${openingHours}">hours</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="landing-footer">
+    <div class="container">
+        &copy; <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> AutoXpress Uganda Limited
+    </div>
+</footer>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

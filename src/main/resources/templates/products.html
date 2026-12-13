@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Products')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('products')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Products')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Products</h1>
+            <button type="button" class="btn btn-accent add-button"
+                    data-bs-toggle="modal" data-bs-target="#entityModal"
+                    data-title="Add product" th:data-url="@{/products}">
+                <i class="bi bi-plus-lg"></i> Add product
+            </button>
+        </div>
+
+        <div class="panel">
+
+            <div class="toolbar">
+                <form class="row g-2" method="get" th:action="@{/products}">
+                    <div class="col-12 col-md-5">
+                        <input type="text" name="search" class="form-control"
+                               placeholder="Search by name or brand" th:value="${search}">
+                    </div>
+                    <div class="col-8 col-md-3">
+                        <select name="category" class="form-select">
+                            <option value="">All categories</option>
+                            <option th:each="category : ${categories}"
+                                    th:value="${category}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(category, '_', ' ')))}"
+                                    th:selected="${category == selectedCategory}">Category</option>
+                        </select>
+                    </div>
+                    <div class="col-4 col-md-auto">
+                        <button type="submit" class="btn btn-primary">Search</button>
+                        <a th:href="@{/products}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Brand</th>
+                        <th class="text-end">In stock</th>
+                        <th class="text-end">Selling price (UGX)</th>
+                        <th class="text-end">Reorder level</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="product : ${products}">
+                        <td>
+                            <div class="fw-semibold" th:text="${product.name}">Product</div>
+                            <div class="text-muted small" th:if="${product.description}"
+                                 th:text="${product.description}">Description</div>
+                        </td>
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(product.category, '_', ' ')))}">Category</td>
+                        <td th:text="${product.brand} ?: '-'">Brand</td>
+                        <!-- Stock is read-only here: it changes only through imports.html, sales and adjustments -->
+                        <td class="text-end fw-semibold" th:text="${product.quantityInStock}">0</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(product.sellingPrice, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="text-end" th:text="${product.reorderLevel}">0</td>
+                        <td>
+                            <span class="badge badge-danger" th:if="${product.quantityInStock == 0}">Out of stock</span>
+                            <span class="badge badge-warning" th:if="${product.quantityInStock > 0 and product.lowStock}">Low stock</span>
+                            <span class="badge badge-success" th:if="${!product.lowStock}">In stock</span>
+                        </td>
+                        <td class="table-actions">
+                            <button type="button" class="btn btn-sm btn-outline-secondary edit-button"
+                                    data-bs-toggle="modal" data-bs-target="#entityModal"
+                                    data-title="Edit product"
+                                    th:data-url="@{/products/{id}/update(id=${product.id})}"
+                                    th:data-name="${product.name}"
+                                    th:data-category="${product.category}"
+                                    th:data-brand="${product.brand}"
+                                    th:data-description="${product.description}"
+                                    th:data-selling-price="${product.sellingPrice}"
+                                    th:data-reorder-level="${product.reorderLevel}">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger delete-button"
+                                    data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                    th:data-url="@{/products/{id}/delete(id=${product.id})}"
+                                    th:data-name="${product.name}">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(products)}">
+                        <td colspan="8" class="empty-state"
+                            th:text="${search != null or selectedCategory != null} ? 'No products match your search' : 'No products registered yet'">
+                            No products
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Add / edit pop-up (same pattern as customers; crud.js fills it) -->
+<div class="modal fade" id="entityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="entityForm" method="post" th:action="@{/products}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="entityModalTitle">Add product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="name">Product name *</label>
+                            <input type="text" class="form-control" id="name" name="name" maxlength="150" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="category">Category *</label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="">Choose...</option>
+                                <option th:each="category : ${categories}"
+                                        th:value="${category}"
+                                        th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(category, '_', ' ')))}">Category</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="brand">Brand</label>
+                            <input type="text" class="form-control" id="brand" name="brand" maxlength="100">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="sellingPrice">Selling price (UGX) *</label>
+                            <input type="number" class="form-control" id="sellingPrice" name="sellingPrice"
+                                   min="1" step="0.01" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="reorderLevel">Reorder level *</label>
+                            <input type="number" class="form-control" id="reorderLevel" name="reorderLevel"
+                                   min="0" step="1" value="0" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="description">Description</label>
+                            <textarea class="form-control" id="description" name="description"
+                                      rows="2" maxlength="500"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="alert alert-secondary mb-0 py-2 small">
+                                <i class="bi bi-info-circle"></i>
+                                Stock quantity is not typed here. It changes only through imports, sales
+                                and stock adjustments, so every change is recorded.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: deleteModal}"></div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/crud.js}"></script>
+</body>
+</html>

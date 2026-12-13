@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- The header that appears only on paper. Use: th:replace="~{fragments/report :: printHeader('Sales report', ${periodText})}" -->
+<div class="print-only text-center mb-4" th:fragment="printHeader(title, subtitle)">
+    <div class="invoice-company">Auto<span>Xpress</span> Uganda Limited</div>
+    <div class="text-muted">Kisenyi, Kampala, Uganda</div>
+    <div class="fw-bold fs-5 mt-2" th:text="${title}">Report</div>
+    <div th:text="${subtitle}">Period</div>
+    <div class="text-muted small"
+         th:text="'Printed on ' + ${#temporals.format(#temporals.createNow(), 'dd MMM yyyy HH:mm')}">Printed on</div>
+</div>
+
+</body>
+</html>

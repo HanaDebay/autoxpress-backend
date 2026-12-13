@@ -29,7 +29,7 @@ public class ClinicJobResponse {
     private final List<ClinicJobServiceResponse> services = new ArrayList<>();
 
     // amountPaid, balance and paymentStatus are calculated by the service
-    // from the payments; they are not columns of the clinic_jobs table.
+    // from the payments.js; they are not columns of the clinic_jobs table.
     public ClinicJobResponse(ClinicJob job, BigDecimal amountPaid, BigDecimal balance,
                              PaymentStatus paymentStatus) {
         this.id = job.getId();

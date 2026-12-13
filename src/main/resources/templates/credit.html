@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Credit management')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('credit')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Credit management')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Credit management</h1>
+            <div class="no-print">
+                <a th:href="@{/payments}" class="btn btn-accent">
+                    <i class="bi bi-cash-coin"></i> Record a payment
+                </a>
+                <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+            </div>
+        </div>
+
+        <!-- The same figures as /api/reports/credit -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <div class="stat-card danger">
+                    <div class="label"><i class="bi bi-wallet2"></i> Total outstanding credit</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(report.totalOutstanding, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="stat-card warning">
+                    <div class="label"><i class="bi bi-people"></i> Customers who owe money</div>
+                    <div class="value" th:text="${report.customersWithBalance}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-receipt"></i> Invoices with a balance</div>
+                    <div class="value" th:text="${report.invoicesWithBalance}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customers who owe money, the one with the oldest unpaid invoice first -->
+        <div class="panel mb-4">
+            <div class="panel-header">Customers who owe money</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th class="text-end">Invoices with a balance</th>
+                        <th class="text-end">Outstanding balance (UGX)</th>
+                        <th class="no-print"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="line : ${report.customers}"
+                        th:classappend="${line.customerId == selectedCustomerId} ? 'table-active'">
+                        <td class="fw-semibold" th:text="${line.customerName}">Customer</td>
+                        <td class="text-end" th:text="${line.invoicesWithBalance}">0</td>
+                        <td class="text-end fw-semibold"
+                            th:text="${#numbers.formatDecimal(line.outstandingBalance, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="table-actions no-print">
+                            <a class="btn btn-sm btn-outline-secondary"
+                               th:href="@{/credit(customerId=${line.customerId})}">
+                                <i class="bi bi-list-ul"></i> View invoices
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(report.customers)}">
+                        <td colspan="4" class="empty-state">No customer owes money. All sales are fully paid.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- The invoices: all of them (oldest first), or one customer's statement -->
+        <div class="panel">
+            <div class="panel-header">
+                <span th:text="${customerName != null} ? ('Statement for ' + ${customerName}) : 'Outstanding invoices (oldest first)'">
+                    Outstanding invoices
+                </span>
+                <a class="btn btn-sm btn-outline-secondary no-print"
+                   th:if="${selectedCustomerId != null}" th:href="@{/credit}">Show all customers</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th class="text-end">Total (UGX)</th>
+                        <th class="text-end">Paid (UGX)</th>
+                        <th class="text-end">Balance (UGX)</th>
+                        <th>Status</th>
+                        <th class="no-print"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="sale : ${invoices}">
+                        <td class="fw-semibold">
+                            <a th:href="@{/sales/{id}(id=${sale.id})}" th:text="${sale.invoiceNumber}">INV-0001</a>
+                        </td>
+                        <td th:text="${#temporals.format(sale.saleDate, 'dd MMM yyyy')}">01 Jan 2026</td>
+                        <td th:text="${sale.customerName}">Customer</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(sale.totalAmount, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(sale.amountPaid, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="text-end fw-semibold"
+                            th:text="${#numbers.formatDecimal(sale.balance, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${sale.paymentStatus.name() == 'PARTIALLY_PAID'} ? 'badge-warning' : 'badge-danger'"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(sale.paymentStatus, '_', ' ')))}">Status</span>
+                        </td>
+                        <td class="table-actions no-print">
+                            <a class="btn btn-sm btn-accent" th:href="@{/payments(saleId=${sale.id})}">
+                                <i class="bi bi-cash-coin"></i> Pay
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(invoices)}">
+                        <td colspan="8" class="empty-state"
+                            th:text="${selectedCustomerId != null} ? 'This customer has no outstanding balance' : 'No customer owes money. All sales are fully paid.'">
+                            No invoices
+                        </td>
+                    </tr>
+                    </tbody>
+                    <tfoot th:if="${!#lists.isEmpty(invoices)}">
+                    <tr>
+                        <th colspan="5" class="text-end">Total outstanding (shown)</th>
+                        <th class="text-end"
+                            th:text="${#numbers.formatDecimal(shownBalance, 1, 'COMMA', 0, 'POINT')}">0</th>
+                        <th colspan="2"></th>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

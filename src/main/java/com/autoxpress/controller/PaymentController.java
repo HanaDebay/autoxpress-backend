@@ -17,10 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.util.List;
 
-// Payments for product sales. Clinic payments live in ClinicPaymentController.
+// Payments for product sales. Clinic payments.js live in ClinicPaymentController.
 // Payments cannot be edited or deleted: they are financial records.
 @RestController
-@RequestMapping("/api/payments")
+@RequestMapping("/api/payments.js")
 public class PaymentController {
 
     private final PaymentService paymentService;
@@ -29,8 +29,8 @@ public class PaymentController {
         this.paymentService = paymentService;
     }
 
-    // GET /api/payments              all payments, newest first
-    // GET /api/payments?saleId=5     payment history of one sale
+    // GET /api/payments.js              all payments.js, newest first
+    // GET /api/payments.js?saleId=5     payment history of one sale
     @GetMapping
     public List<PaymentResponse> getPayments(@RequestParam(required = false) Long saleId) {
         if (saleId != null) {
@@ -39,20 +39,20 @@ public class PaymentController {
         return paymentService.getAllPayments();
     }
 
-    // GET /api/payments/outstanding-total   total money customers still owe
+    // GET /api/payments.js/outstanding-total   total money customers still owe
     // (declared before /{id} so "outstanding-total" is not read as an id)
     @GetMapping("/outstanding-total")
     public BigDecimal getTotalOutstandingCredit() {
         return paymentService.getTotalOutstandingCredit();
     }
 
-    // GET /api/payments/12
+    // GET /api/payments.js/12
     @GetMapping("/{id}")
     public PaymentResponse getPayment(@PathVariable Long id) {
         return paymentService.getPaymentById(id);
     }
 
-    // POST /api/payments
+    // POST /api/payments.js
     // Body: { "saleId": 5, "amountPaid": 200000, "paymentMethod": "CASH", "referenceNumber": "RCPT-001" }
     // Rejected if the amount is more than the sale's outstanding balance.
     @PostMapping

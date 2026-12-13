@@ -24,7 +24,7 @@ import java.util.List;
 
 // Turns every exception into the right HTTP status and a consistent JSON body.
 // By the time these methods run, any @Transactional method has already rolled back.
-@RestControllerAdvice
+@RestControllerAdvice(basePackages = "com.autoxpress.controller")
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);

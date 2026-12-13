@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('dashboard')}"></div>
+
+<div class="main">
+    <div th:replace="~{fragments/layout :: topbar('Dashboard')}"></div>
+
+    <main class="content">
+        <th:block th:replace="~{fragments/layout :: messages}"></th:block>
+
+        <div class="page-header">
+            <h1>Dashboard</h1>
+        </div>
+
+        <!-- Summary cards: every value comes from the backend -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-graph-up"></i> Today's sales</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(dashboard.salesToday, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-calendar-month"></i> Sales this month</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(dashboard.salesThisMonth, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-boxes"></i> Units in stock</div>
+                    <div class="value"
+                         th:text="${#numbers.formatInteger(dashboard.totalUnitsInStock, 1, 'COMMA')}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card warning">
+                    <div class="label"><i class="bi bi-exclamation-triangle"></i> Low-stock products</div>
+                    <div class="value" th:text="${dashboard.lowStockCount}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card danger">
+                    <div class="label"><i class="bi bi-wallet2"></i> Outstanding credit</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(dashboard.totalOutstandingCredit, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="label"><i class="bi bi-tools"></i> Clinic jobs</div>
+                    <div class="value" th:text="${dashboard.clinicJobCount}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card success">
+                    <div class="label"><i class="bi bi-cash-stack"></i> Clinic revenue</div>
+                    <div class="value"
+                         th:text="'UGX ' + ${#numbers.formatDecimal(dashboard.clinicRevenue, 1, 'COMMA', 0, 'POINT')}">UGX 0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: sales of the last 7 days -->
+        <div class="panel mb-4">
+            <div class="panel-header">
+                <span>Sales in the last 7 days</span>
+                <span class="text-muted fw-normal small">
+                    Total: UGX
+                    <span class="fw-bold text-navy"
+                          th:text="${#numbers.formatDecimal(chartTotal, 1, 'COMMA', 0, 'POINT')}">0</span>
+                </span>
+            </div>
+            <div class="panel-body"><canvas id="weekChart" height="90"></canvas></div>
+        </div>
+
+        <div class="row g-3">
+
+            <!-- Recent sales -->
+            <div class="col-12 col-xl-7">
+                <div class="panel">
+                    <div class="panel-header">Recent sales</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>Invoice</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th class="text-end">Total (UGX)</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <!-- One row for every sale the backend returned -->
+                            <tr th:each="sale : ${dashboard.recentSales}">
+                                <td class="fw-semibold">
+                                    <a th:href="@{/sales/{id}(id=${sale.id})}" th:text="${sale.invoiceNumber}">INV-0001</a>
+                                </td>
+                                <td th:text="${sale.customerName}">Customer</td>
+                                <td th:text="${#temporals.format(sale.saleDate, 'dd MMM yyyy')}">01 Jan 2026</td>
+                                <td class="text-end"
+                                    th:text="${#numbers.formatDecimal(sale.totalAmount, 1, 'COMMA', 0, 'POINT')}">0</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${sale.paymentStatus.name() == 'FULLY_PAID'} ? 'badge-success'
+                                              : (${sale.paymentStatus.name() == 'PARTIALLY_PAID'} ? 'badge-warning' : 'badge-danger')"
+                                          th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(sale.paymentStatus, '_', ' ')))}">Status</span>
+                                </td>
+                            </tr>
+                            <!-- Shown only when there are no sales -->
+                            <tr th:if="${#lists.isEmpty(dashboard.recentSales)}">
+                                <td colspan="5" class="empty-state">No sales recorded yet</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low-stock products -->
+            <div class="col-12 col-xl-5">
+                <div class="panel">
+                    <div class="panel-header">Low-stock products</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th class="text-end">In stock</th>
+                                <th class="text-end">Reorder at</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="product : ${dashboard.lowStockProducts}">
+                                <td th:text="${product.name}">Product</td>
+                                <td th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(product.category, '_', ' ')))}">Category</td>
+                                <td class="text-end">
+                                    <span class="badge"
+                                          th:classappend="${product.quantityInStock == 0} ? 'badge-danger' : 'badge-warning'"
+                                          th:text="${product.quantityInStock}">0</span>
+                                </td>
+                                <td class="text-end" th:text="${product.reorderLevel}">0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(dashboard.lowStockProducts)}">
+                                <td colspan="4" class="empty-state">All products are well stocked</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<!-- NEW: Chart.js, the data written into the page by the template, and our chart script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.js"></script>
+<script th:inline="javascript">
+    const chartLabels = /*[[${chartLabels}]]*/ [];
+    const chartValues = /*[[${chartValues}]]*/ [];
+</script>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>

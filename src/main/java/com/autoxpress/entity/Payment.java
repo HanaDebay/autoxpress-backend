@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-// One row per payment. A sale can have many payments (partial / deferred payments).
+// One row per payment. A sale can have many payments.js (partial / deferred payments.js).
 @Entity
 @Table(name = "payments")
 public class Payment {

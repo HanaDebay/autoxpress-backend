@@ -37,7 +37,7 @@ public class ImportService {
         this.inventoryService = inventoryService;
     }
 
-    // Newest imports first
+    // Newest imports.html first
     public List<ImportBatchResponse> getAllImports() {
         return toResponseList(importBatchRepository.findAllByOrderByImportDateDesc());
     }
@@ -109,7 +109,7 @@ public class ImportService {
     }
 
     // Builds numbers like BATCH-2026-0001: prefix with the year, then a running count.
-    // The unique constraint on batchNumber is the safety net if two imports are
+    // The unique constraint on batchNumber is the safety net if two imports.html are
     // registered at the same instant.
     private String generateBatchNumber(LocalDate importDate) {
         String prefix = "BATCH-" + importDate.getYear() + "-";

@@ -52,7 +52,7 @@ CREATE TABLE suppliers (
 
 -- There is deliberately NO purchase cost here: costs live in import_batch_items,
 -- one per batch, so history is never overwritten.
--- quantity_in_stock is changed only by the application (imports, sales, adjustments),
+-- quantity_in_stock is changed only by the application (imports.html, sales, adjustments),
 -- and every change also writes a stock_movements row.
 -- version is used by Hibernate's @Version for optimistic locking.
 CREATE TABLE products (
@@ -132,7 +132,7 @@ CREATE TABLE stock_movements (
 ) ENGINE = InnoDB;
 
 -- ---------------------------------------------------------------------------
--- Sales and payments
+-- Sales and payments.js
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE sales (

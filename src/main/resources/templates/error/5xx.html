@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body class="login-page">
+
+<div class="error-page">
+    <div class="error-card">
+        <div class="error-code" th:text="${status}">500</div>
+        <h1 class="h4 text-navy mt-3">Something went wrong</h1>
+        <!-- No technical details here on purpose: they could help an attacker. They are in the server log. -->
+        <p class="text-muted">
+            The page could not be shown because of a problem on our side.
+            Please try again. If it keeps happening, tell the administrator.
+        </p>
+
+        <div class="mt-4 d-flex justify-content-center gap-2">
+            <a th:href="@{/}" class="btn btn-outline-secondary">Home page</a>
+            <a th:href="@{/dashboard}" class="btn btn-accent">Dashboard</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
