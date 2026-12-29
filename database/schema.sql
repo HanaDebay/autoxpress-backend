@@ -52,7 +52,7 @@ CREATE TABLE suppliers (
 
 -- There is deliberately NO purchase cost here: costs live in import_batch_items,
 -- one per batch, so history is never overwritten.
--- quantity_in_stock is changed only by the application (imports.html, sales, adjustments),
+-- quantity_in_stock is changed only by the application (imports, sales, adjustments),
 -- and every change also writes a stock_movements row.
 -- version is used by Hibernate's @Version for optimistic locking.
 CREATE TABLE products (
@@ -132,7 +132,7 @@ CREATE TABLE stock_movements (
 ) ENGINE = InnoDB;
 
 -- ---------------------------------------------------------------------------
--- Sales and payments.js
+-- Sales and payments
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE sales (
@@ -248,4 +248,22 @@ CREATE TABLE clinic_payments (
     KEY idx_clinic_payments_job (clinic_job_id),
     CONSTRAINT fk_clinic_payments_job FOREIGN KEY (clinic_job_id) REFERENCES clinic_jobs (id),
     CONSTRAINT chk_clinic_payments_amount CHECK (amount_paid > 0)
+) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------------
+-- Security: login accounts
+-- ---------------------------------------------------------------------------
+
+-- Passwords are NEVER stored as text: password_hash holds a BCrypt hash.
+-- The first ADMIN is created by the application at startup (AdminInitializer)
+-- from the ADMIN_PASSWORD environment variable, so no password appears in this script.
+CREATE TABLE app_users (
+    id            BIGINT       NOT NULL AUTO_INCREMENT,
+    username      VARCHAR(50)  NOT NULL,
+    password_hash VARCHAR(100) NOT NULL,
+    full_name     VARCHAR(100) NULL,
+    role          ENUM('ADMIN', 'STAFF') NOT NULL,
+    active        BOOLEAN      NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (id),
+    CONSTRAINT uk_app_users_username UNIQUE (username)
 ) ENGINE = InnoDB;
